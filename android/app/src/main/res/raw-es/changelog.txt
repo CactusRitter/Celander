@@ -1,3 +1,9 @@
+## 2.5.0
+- Celander ya sirve de calendario para otras apps: el «nuevo evento» de cualquier app y los archivos .ics se abren aquí, siempre para revisar antes de guardar, con aviso de lo que ya hay a esa hora.
+- Reconoce las invitaciones que ya tienes: actualiza o borra el evento en vez de duplicarlo, también en tus otros dispositivos.
+- Diseño Brutalista: el texto de color sobre el amarillo ahora se lee bien con cualquier color de acento.
+- Ajustes: desaparecen los datos de ejemplo y «Borrar todos los datos».
+
 ## 2.4.5
 - Notificaciones: el icono pequeño de la barra de estado y el de la tarjeta de bienvenida pasan a ser el calendario con el punto (como el icono de la app).
 - Atajos al mantener pulsado el icono de la app: Nuevo evento, Nueva tarea y Agenda.

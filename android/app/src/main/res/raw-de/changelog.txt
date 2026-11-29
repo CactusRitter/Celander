@@ -1,3 +1,9 @@
+## 2.5.0
+- Celander ist jetzt der Kalender für andere Apps: „Neuer Termin“ aus jeder App und .ics-Dateien öffnen sich hier – du prüfst immer vor dem Speichern und siehst, was zu der Zeit schon ansteht.
+- Einladungen, die du schon hast, werden erkannt: Termin aktualisieren oder löschen statt doppelt anlegen, auch auf deinen anderen Geräten.
+- Brutalistisches Design: Farbiger Text auf Gelb ist jetzt mit jeder Akzentfarbe gut lesbar.
+- Einstellungen: Beispieldaten und „Alle Daten löschen“ gibt es nicht mehr.
+
 ## 2.4.5
 - Benachrichtigungen: Das kleine Statusleisten-Symbol und das Symbol der Willkommenskarte sind jetzt der Kalender mit dem Punkt (wie das App-Symbol).
 - App-Symbol lange drücken für Kurzbefehle: Neuer Termin, Neue Aufgabe und Agenda.
