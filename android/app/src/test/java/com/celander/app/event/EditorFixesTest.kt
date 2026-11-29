@@ -1,6 +1,7 @@
 package com.celander.app.event
 
 import androidx.lifecycle.SavedStateHandle
+import com.celander.app.intake.ImportNotes
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.core.model.EntryKind
 import com.celander.app.core.model.EventException
@@ -59,7 +60,7 @@ class EditorFixesTest {
         Dispatchers.resetMain()
     }
 
-    private fun editor() = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None)
+    private fun editor() = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None, ImportNotes(env.context, env.db.eventDao()))
 
     private suspend fun open(editor: EditorViewModel, request: EditorRequest): EditorDraft {
         editor.open(request)

@@ -29,7 +29,7 @@ class IntakeRepositoryTest {
         env.calendars.ensureDefault("Personal")
         calendar = env.db.calendarDao().getAll().first().id
         val content = CalendarContentRepository(env.db.calendarDao(), env.db.eventDao(), env.db.exceptionDao(), env.db.taskDao(), Dispatchers.IO)
-        intake = IntakeRepository(env.context, env.events, env.db.eventDao(), env.calendars, content)
+        intake = IntakeRepository(ImportNotes(env.context, env.db.eventDao()), env.events, env.db.eventDao(), env.calendars, content)
     }
 
     @After

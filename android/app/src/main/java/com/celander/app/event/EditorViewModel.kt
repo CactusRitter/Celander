@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.celander.app.intake.ImportNotes
 import com.celander.app.R
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.calendar.data.CalendarsRepository
@@ -82,6 +83,8 @@ data class EditorDraft(
     val eventId: Long? = null,
     val taskId: Long? = null,
     val uid: String? = null,
+    /** The SEQUENCE of the .ics a new event with [uid] came from. */
+    val uidSequence: Int = 0,
     val taskDone: Boolean = false,
     val isSample: Boolean = false,
     /** Set when one occurrence of a series is being edited; saving then asks for the scope. */
@@ -181,6 +184,7 @@ class EditorViewModel @Inject constructor(
     private val snackbars: SnackbarManager,
     private val time: TimeSource,
     private val places: PlaceSearch,
+    private val imports: ImportNotes,
 ) : ViewModel() {
     private val json = Json { ignoreUnknownKeys = true }
     private val draft = MutableStateFlow(savedState.get<String>(KEY_DRAFT)?.let { runCatching { json.decodeFromString<EditorDraft>(it) }.getOrNull() })
@@ -354,7 +358,7 @@ class EditorViewModel @Inject constructor(
                 ).copy(remindersFromDefaults = false)
             }
             is EditorRequest.EditTask -> tasks.get(request.taskId)?.let { fromTask(it, key) }
-            is EditorRequest.InsertEvent -> insertedDraft(request, newEventDraft(now.toLocalDate(), null, request.allDay, request.title)).copy(uid = request.uid)
+            is EditorRequest.InsertEvent -> insertedDraft(request, newEventDraft(now.toLocalDate(), null, request.allDay, request.title)).copy(uid = request.uid, uidSequence = request.sequence)
         }
     }
 
@@ -711,7 +715,15 @@ class EditorViewModel @Inject constructor(
                 if (d.repeatEdited) SeriesEdits.startOnRule(merged) else merged
             }
         }
-        if (existing == null) events.create(event) else events.update(event)
+        when {
+            existing != null -> events.update(event)
+            // An invitation edited before adding: noted like one added directly, so that its updates find it.
+            d.uid != null -> events.atomically {
+                val id = events.create(event)
+                events.get(id)?.let { imports.put(event.uid, id, it.createdAt, d.uidSequence) }
+            }
+            else -> events.create(event)
+        }
         return EditorOutcome.Saved(EntryKind.EVENT, event.timing.startDate(time.zone()), isNew = existing == null)
     }
 

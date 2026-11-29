@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -30,11 +31,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celander.app.MainActivity
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.calendar.HomeDestination
+import com.celander.app.core.model.EventOccurrence
 import com.celander.app.core.time.TimeSource
 import com.celander.app.core.ui.Formats
 import com.celander.app.core.ui.SnackbarManager
 import com.celander.app.core.ui.rememberFormats
 import com.celander.app.event.EditorSheet
+import com.celander.app.notifications.DueReminder
+import com.celander.app.notifications.ReminderKind
+import com.celander.app.notifications.putReminder
 import com.celander.app.settings.SettingsRepository
 import com.celander.app.ui.CalendarEnvironment
 import com.celander.app.ui.GlassSnackbarHost
@@ -47,6 +52,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
@@ -147,12 +153,30 @@ class IntakeActivity : ComponentActivity() {
             onDismissed = ::finish,
             notice = { draft ->
                 val timing = draft.timing(zone)
-                val conflicts by produceState(emptyList<com.celander.app.core.model.EventOccurrence>(), timing) {
+                val conflicts by produceState(emptyList<EventOccurrence>(), timing) {
                     value = runCatching { viewModel.conflicts(timing) }.getOrDefault(emptyList())
                 }
-                Conflicts(timing, conflicts, formats, zone)
+                val duplicate by produceState<EventOccurrence?>(null, draft.title, timing) {
+                    value = runCatching { viewModel.duplicate(draft.title, timing) }.getOrNull()
+                }
+                // A column of its own: both stand under the calendar chooser.
+                Column {
+                    AlreadyThere(duplicate, formats, zone, ::openEvent)
+                    // The one named above is not repeated among what else is on.
+                    Conflicts(timing, conflicts.filter { it.key != duplicate?.key }, formats, zone)
+                }
             },
         )
+    }
+
+    private fun openEvent(occurrence: EventOccurrence) {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .setAction(MainActivity.ACTION_OPEN_ENTRY)
+                .putReminder(DueReminder(occurrence.key, ReminderKind.EVENT, occurrence.event.id, occurrence.originalStart, Instant.EPOCH))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
+        finish()
     }
 
     private fun showInCalendar(item: IntakeItem) {

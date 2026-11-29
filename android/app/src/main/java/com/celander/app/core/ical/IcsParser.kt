@@ -29,7 +29,12 @@ data class ICalEvent(
     val reminderMinutes: Int? = null,
     val sequence: Int = 0,
     val extra: String? = null,
+    /** The UID an event came in with, where an account gives it one of its own; it travels as a property of the server's event. */
+    val origin: InviteOrigin? = null,
 )
+
+/** The UID and SEQUENCE of the invitation or .ics an event was taken over from. */
+data class InviteOrigin(val uid: String, val sequence: Int)
 
 /**
  * A to-do (VTODO). Its time is a wall-clock date and time of the person, not an instant in a zone: [due] is null for a task without date,

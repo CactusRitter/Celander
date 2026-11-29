@@ -47,6 +47,7 @@ class AccountSync(
     private val exceptionDao: ExceptionDao,
     private val providers: Map<com.celander.app.core.model.AccountType, CalendarProvider>,
     private val now: () -> Long = System::currentTimeMillis,
+    private val origins: InviteOrigins = InviteOrigins.None,
 ) {
     suspend fun sync(accountId: Long): SyncOutcome {
         val account = accountDao.account(accountId) ?: return SyncOutcome.Failed("no such account")
@@ -156,7 +157,7 @@ class AccountSync(
         AppLog.i("accounts", "sending ${link.syncState} event ${link.eventId}")
         val exceptions = exceptionDao.getForEvent(entity.id).map { it.toModel(event.zone) }
         val parts = IcsMapper.toIcal(event, exceptions)
-        val master = parts.first()
+        val master = parts.first().copy(origin = origins.of(entity.id, entity.createdAt))
         val write = if (link.remoteId == null) {
             provider.create(account, calendar, master, event.reminders)
         } else {
@@ -231,6 +232,7 @@ class AccountSync(
         val calendarId = calendar.calendarId
         val link = accountDao.eventLinkByRemoteId(calendarId, remote.remoteId)
         if (link != null && link.syncState != SyncState.CLEAN.name) {
+            ical.origin?.let { origin -> eventDao.getById(link.eventId)?.let { origins.learned(origin, it.id, it.createdAt) } }
             // Changed here and not sent yet: keep the local version, but remember the server's version so the send replaces it.
             accountDao.upsertEventLink(link.copy(etag = remote.etag, remoteUpdated = remote.updated))
             return
@@ -244,6 +246,8 @@ class AccountSync(
             eventDao.update(event.copy(id = link.eventId, createdAt = current?.createdAt ?: now()).toEntity())
             link.eventId
         }
+        // The invitation it came from, if the server's event says so: an update of it is then recognised here as well.
+        ical.origin?.let { origin -> eventDao.getById(eventId)?.let { origins.learned(origin, eventId, it.createdAt) } }
         // Occurrences cancelled with EXDATE are rebuilt from the series; those changed or cancelled as separate
         // occurrences have their own link and stay.
         exceptionDao.getForEvent(eventId).filter { accountDao.exceptionLink(eventId, it.originalStart) == null }

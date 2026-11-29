@@ -54,6 +54,9 @@ class EventRepository @Inject constructor(
         return events.insert(event.copy(id = 0, createdAt = now, updatedAt = now).toEntity())
     }
 
+    /** Runs [block] in one database transaction. */
+    suspend fun <T> atomically(block: suspend () -> T): T = db.withTransaction { block() }
+
     suspend fun update(event: Event) {
         events.update(event.copy(updatedAt = time.now().toEpochMilli()).toEntity())
     }

@@ -42,7 +42,7 @@ class MicrosoftCalendarProvider(
     override suspend fun syncEvents(account: AccountEntity, calendar: RemoteCalendarEntity): EventSyncResult {
         val cutoff = now().minus(HISTORY_DAYS, ChronoUnit.DAYS)
         val events = mutableListOf<RemoteEvent>()
-        for (json in authorized(account) { api.events(it, calendar.remoteId) }) {
+        for (json in authorized(account) { api.events(it, calendar.remoteId, GraphCalendarMapper.ORIGIN_PROPERTY) }) {
             val event = GraphCalendarMapper.event(json) ?: continue
             val ical = event.ical
             // Like Google's first sync: single events that ended long ago are left out.

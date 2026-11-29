@@ -5,7 +5,9 @@ import com.celander.app.core.model.Event
 import com.celander.app.core.model.EventException
 import com.celander.app.core.model.EventOccurrence
 import com.celander.app.core.model.EventTiming
+import com.celander.app.search.TextMatch
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 /** What can be done with an incoming entry, given what is already there. */
 enum class Verdict {
@@ -122,6 +124,25 @@ object IntakePlan {
 
     /** The same moments; the zone may be written differently after a round through a server. */
     private fun sameTiming(a: EventTiming, b: EventTiming) = a.javaClass == b.javaClass && timingKey(a) == timingKey(b)
+
+    /**
+     * The occurrence with the same title (case, accents, spacing and punctuation aside) that starts in
+     * the same minute, or for all-day entries on the same date; null if there is none or no title.
+     */
+    fun duplicate(title: String, timing: EventTiming, occurrences: List<EventOccurrence>): EventOccurrence? {
+        fun key(text: String) = TextMatch.tokens(text).joinToString(" ").ifEmpty { text.trim() }
+        val wanted = key(title)
+        if (wanted.isEmpty()) return null
+        return occurrences.firstOrNull { other ->
+            val theirs = other.timing
+            val sameStart = when (timing) {
+                is EventTiming.AllDay -> theirs is EventTiming.AllDay && theirs.startDate == timing.startDate
+                is EventTiming.Timed -> theirs is EventTiming.Timed &&
+                    theirs.start.truncatedTo(ChronoUnit.MINUTES) == timing.start.truncatedTo(ChronoUnit.MINUTES)
+            }
+            sameStart && key(other.title) == wanted
+        }
+    }
 
     /**
      * What else happens while [timing] does, among [occurrences] of the shown calendars. For a timed

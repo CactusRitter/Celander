@@ -30,9 +30,25 @@ class GraphCalendarApi(
     suspend fun calendars(token: String): List<JsonObject> =
         pages(token, baseUrl.newBuilder().addPathSegment("calendars").addQueryParameter("\$top", "100").build())
 
-    /** Every event of [calendarId]: series masters and single events, not the expanded occurrences. */
-    suspend fun events(token: String, calendarId: String): List<JsonObject> =
-        pages(token, baseUrl.newBuilder().addPathSegment("calendars").addPathSegment(calendarId).addPathSegment("events").addQueryParameter("\$top", "100").build())
+    /**
+     * Every event of [calendarId]: series masters and single events, not the expanded occurrences. With
+     * [property], each one that has that extended property carries it.
+     */
+    suspend fun events(token: String, calendarId: String, property: String? = null): List<JsonObject> {
+        val url = baseUrl.newBuilder().addPathSegment("calendars").addPathSegment(calendarId).addPathSegment("events")
+            .addQueryParameter("\$top", "100").build()
+        if (property == null) return pages(token, url)
+        val expanded = url.newBuilder()
+            .addQueryParameter("\$expand", "singleValueExtendedProperties(\$filter=id eq '$property')")
+            .build()
+        return try {
+            pages(token, expanded)
+        } catch (e: CalendarApiException) {
+            // The property is an extra: a mailbox that refuses the query still gets its events.
+            if (e.code != 400) throw e
+            pages(token, url)
+        }
+    }
 
     /** The occurrences and exceptions of the series [seriesId] between [fromIso] and [toIso] (UTC). */
     suspend fun instances(token: String, seriesId: String, fromIso: String, toIso: String): List<JsonObject> =

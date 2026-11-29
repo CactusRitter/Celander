@@ -1,6 +1,7 @@
 package com.celander.app.calendar.data
 
 import androidx.lifecycle.SavedStateHandle
+import com.celander.app.intake.ImportNotes
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.core.model.EntryKind
 import com.celander.app.core.model.EventException
@@ -96,7 +97,7 @@ class RepositoryTest {
         assertEquals(listOf("Personal"), env.calendars.first().map { it.name })
     }
 
-    private fun editor() = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None)
+    private fun editor() = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None, ImportNotes(env.context, env.db.eventDao()))
 
     @Test
     fun editorUsesSmartDefaultsAndRequiresATitle() = runBlocking {

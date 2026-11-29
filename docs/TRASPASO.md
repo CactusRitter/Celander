@@ -105,3 +105,10 @@ adb -s RFGL107KERL logcat -d -s Accounts            # trazas del flujo de cuenta
 - Probado en emulador: INSERT, .ics (extra y content://), anadir/actualizar/antiguo/cancelar/lista/archivo roto; hoja de revision en Glass, Modern, AMOLED, Retro 98, Paper y Brutalist (claro y oscuro; Indigo, 65 %) y Glass con Teal y transparencia 100 % (claro y oscuro).
 - El emulador `Pixel_API_36` se cayo varias veces (sobre todo al abrir Ajustes > Apariencia): quedo con color Teal y 100 % en Celander. `android/scripts/emulator.ps1` usa adb sin `-s`: llamarlo con `ANDROID_SERIAL=emulator-5554`, o con un movil conectado le habla a el.
 
+## Hecho el 2026-11-29: duplicados en la entrada desde otras apps (sin publicar)
+- `intake/ImportNotes` (las mismas preferencias `ics_imports`, sin migracion de Room) + `account/InviteOrigins`: AccountSync envia UID y SEQUENCE originales con el evento (`ICalEvent.origin`) y los anota al recibirlo. Google: `extendedProperties.private` (`celanderUid`, `celanderSequence`); Graph: `singleValueExtendedProperties` `celanderInvite` = "seq:uid" con `$expand` (si responde 400, se lee sin ella). Un PATCH sin origen no la borra. `entity.uid` y el emparejado de series no cambian.
+- Tambien se anota al «Editar antes de añadir» (antes solo al añadir directamente).
+- INSERT sin UID: `IntakePlan.duplicate` (titulo normalizado + mismo minuto o misma fecha, calendarios visibles); aviso `AlreadyThere` en el editor.
+- Sin probar: Google y Microsoft reales (que las propiedades se guarden y vuelvan; el `$expand` de Graph), movil real.
+- Limites: eventos anadidos antes de este cambio y ya sincronizados sin marca no la ganan hasta que se editen en el dispositivo que los importo.
+- Probado en emulador (instalado encima, sin migracion): INSERT repetido muestra el aviso y "Abrir evento" abre el detalle. Queda el evento de prueba "Prueba duplicado" (3-dic) en el calendario local del emulador.

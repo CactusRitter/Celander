@@ -1,6 +1,7 @@
 package com.celander.app.event
 
 import androidx.lifecycle.SavedStateHandle
+import com.celander.app.intake.ImportNotes
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.core.model.ReminderDefaults
 import com.celander.app.testing.TestEnvironment
@@ -53,7 +54,7 @@ class CalendarReminderDefaultsTest {
         Dispatchers.resetMain()
     }
 
-    private fun editor() = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None)
+    private fun editor() = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None, ImportNotes(env.context, env.db.eventDao()))
 
     /** Opens [request] once the editor lists Work with its own defaults. */
     private suspend fun open(editor: EditorViewModel, request: EditorRequest): EditorDraft {

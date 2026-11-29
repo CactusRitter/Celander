@@ -19,6 +19,8 @@ Rutas relativas a `android/app/src/main/java/com/celander/app/`. Lo compartido: 
 ## Desde otras apps (intake/)
 - Calendario del sistema para cualquier app: INSERT / EDIT sin id de eventos (título, lugar, descripción, inicio, fin, todo el día, RRULE, EXTRA_EMAIL como línea «Invitados») abre el editor, con aviso de lo que hay a esa hora
 - Abrir .ics (text/calendar, content o file): revisión con calendario y recordatorios; mismo UID = actualizar (respeta SEQUENCE), CANCEL = borrar con confirmación (evento o una fecha), varios = lista; máx. 1 MB y 100 entradas; REPLY no se importa
+- El UID original y SEQUENCE viajan con el evento al servidor (Google `extendedProperties.private`, Microsoft propiedad extendida `celanderInvite`): se reconocen en otro dispositivo o tras reinstalar
+- Sin UID (INSERT): si hay uno visible con el mismo título normalizado y mismo inicio (todo el día: misma fecha), el editor avisa «Ya está en tu calendario» con «Abrir evento»; no bloquea
 - Extra `com.celander.app.extra.ICS` (texto del .ics en el INSERT): manda sobre los extras estándar
 
 ## Avisos y accesos

@@ -639,6 +639,9 @@
     <string name="intake_deleted">Aus deinem Kalender entfernt.</string>
     <string name="intake_conflicts_time">Ebenfalls um diese Zeit</string>
     <string name="intake_conflicts_day">Ebenfalls an diesem Tag</string>
+    <string name="intake_duplicate_title">Steht schon in deinem Kalender</string>
+    <string name="intake_duplicate_hint">Du kannst ihn öffnen oder trotzdem speichern.</string>
+    <string name="intake_duplicate_open">Termin öffnen</string>
     <string name="intake_delete_title">Diesen Termin löschen?</string>
     <string name="intake_delete_message">„%s“ wird aus deinem Kalender entfernt.</string>
     <string name="intake_delete_occurrence_message">Dieses Datum von „%s“ wird entfernt. Der Rest der Serie bleibt.</string>

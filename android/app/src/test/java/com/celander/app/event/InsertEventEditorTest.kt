@@ -1,6 +1,7 @@
 package com.celander.app.event
 
 import androidx.lifecycle.SavedStateHandle
+import com.celander.app.intake.ImportNotes
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.testing.BERLIN
 import com.celander.app.testing.TestEnvironment
@@ -46,12 +47,24 @@ class InsertEventEditorTest {
     }
 
     private suspend fun draftFor(request: EditorRequest): EditorDraft {
-        val editor = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None)
+        val editor = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None, ImportNotes(env.context, env.db.eventDao()))
         editor.open(request)
         return withTimeout(5_000) { editor.state.first { it.draft != null } }.draft!!
     }
 
     private fun millis(time: LocalDateTime) = time.atZone(BERLIN).toInstant().toEpochMilli()
+
+    @Test
+    fun savingAnEditedInvitationNotesItsUid() = runBlocking {
+        val notes = ImportNotes(env.context, env.db.eventDao())
+        val editor = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None, notes)
+        editor.open(EditorRequest.InsertEvent(beginMillis = millis(LocalDateTime.of(2026, 11, 3, 9, 0)), title = "Invited", uid = "inv@example", sequence = 3))
+        withTimeout(5_000) { editor.state.first { it.draft != null && it.canSave } }
+        editor.save()
+        withTimeout(5_000) { while (notes.get("inv@example") == null) kotlinx.coroutines.delay(20) }
+        val saved = env.db.eventDao().getByUid("inv@example").single()
+        assertEquals(com.celander.app.core.ical.InviteOrigin("inv@example", 3), notes.of(saved.id, saved.createdAt))
+    }
 
     @Test
     fun timesTitlePlaceAndNoteAreTakenOver() = runBlocking {

@@ -1,5 +1,10 @@
 package com.celander.app.intake
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +61,7 @@ import com.celander.app.notifications.rememberNotificationAccess
 import com.ce.kit.ui.AccentButton
 import com.ce.kit.ui.GlassDialog
 import com.ce.kit.ui.GlassSheet
+import com.ce.kit.ui.LocalMotion
 import com.ce.kit.ui.PlainIconButton
 import com.ce.kit.ui.SoftButton
 import com.ce.kit.ui.TextAction
@@ -327,6 +334,49 @@ private fun DetailRow(icon: ImageVector, text: String, maxLines: Int = 3) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(vertical = 4.dp),
         )
+    }
+}
+
+/** The entry is there already (same title, same start): says so and offers to open it; saving stays possible. */
+@Composable
+fun AlreadyThere(existing: EventOccurrence?, formats: Formats, zone: ZoneId, onOpen: (EventOccurrence) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val motion = LocalMotion.current
+    // Kept while it animates out.
+    var last by remember { mutableStateOf(existing) }
+    if (existing != null) last = existing
+    AnimatedVisibility(
+        visible = existing != null,
+        enter = fadeIn(motion.enter()) + expandVertically(motion.enter()),
+        exit = fadeOut(motion.exit()) + shrinkVertically(motion.exit()),
+    ) {
+        val other = last ?: return@AnimatedVisibility
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+                .glassTile(RoundedCornerShape(18.dp), tint = colors.primary.copy(alpha = 0.14f))
+                .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            Text(stringResource(R.string.intake_duplicate_title), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+            val (date, time) = whenText(other.timing, formats, zone)
+            Text(
+                "$date · $time · ${other.calendar.name}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            Text(
+                stringResource(R.string.intake_duplicate_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextAction(stringResource(R.string.intake_duplicate_open), { onOpen(other) })
+            }
+        }
     }
 }
 

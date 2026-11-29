@@ -57,6 +57,7 @@ object AccountModule {
         microsoft: MicrosoftAuth,
         ics: IcsUrlProvider,
         birthdays: BirthdayPrefs,
+        origins: com.celander.app.intake.ImportNotes,
         @IoDispatcher io: CoroutineDispatcher,
     ): AccountSync = AccountSync(
         db, db.accountDao(), db.calendarDao(), db.eventDao(), db.exceptionDao(),
@@ -67,6 +68,7 @@ object AccountModule {
                 AccountType.ICS_URL to ics,
             )
         },
+        origins = origins,
     )
 }
 

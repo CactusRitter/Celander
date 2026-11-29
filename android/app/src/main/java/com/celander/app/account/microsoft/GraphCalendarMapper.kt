@@ -4,6 +4,7 @@ import com.celander.app.account.RemoteCalendar
 import com.celander.app.account.RemoteEvent
 import com.celander.app.account.RemoteWrite
 import com.celander.app.core.ical.ICalEvent
+import com.celander.app.core.ical.InviteOrigin
 import com.celander.app.core.ical.TimeZones
 import com.celander.app.core.model.AccessRole
 import com.celander.app.core.recurrence.Frequency
@@ -22,6 +23,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -39,6 +41,9 @@ class UnsupportedRecurrenceException(message: String) : IllegalArgumentException
  */
 object GraphCalendarMapper {
     private const val DAY_MS = 86_400_000L
+
+    /** The extended property that keeps the UID of an invitation with the event, as "sequence:uid". */
+    const val ORIGIN_PROPERTY = "String {b7d1f0a4-3c52-4f0e-9a6b-2d8e5c1a7f93} Name celanderInvite"
     private val DAY_NAMES = DayOfWeek.entries.associateBy { it.name.lowercase() }
     private val INDEXES = listOf("first" to 1, "second" to 2, "third" to 3, "fourth" to 4, "last" to -1)
 
@@ -121,12 +126,21 @@ object GraphCalendarMapper {
             recurrenceAllDay = if (original != null) allDay else null,
             recurrenceTimeZone = if (original != null) (if (allDay) "UTC" else zone.id) else null,
             cancelled = json.bool("isCancelled") == true,
+            origin = if (original == null) origin(json) else null,
         )
         val reminders = when {
             json.bool("isReminderOn") == false -> emptyList()
             else -> json.int("reminderMinutesBeforeStart")?.let { listOf(it) }
         }
         return RemoteEvent(id, etag, updated, ical, reminders)
+    }
+
+    private fun origin(json: JsonObject): InviteOrigin? {
+        val value = (json["singleValueExtendedProperties"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+            // Graph may write the GUID in another case than it was sent.
+            .firstOrNull { it.str("id").equals(ORIGIN_PROPERTY, ignoreCase = true) }?.str("value") ?: return null
+        val uid = value.substringAfter(':', "").takeIf { it.isNotBlank() } ?: return null
+        return InviteOrigin(uid, value.substringBefore(':').toIntOrNull() ?: 0)
     }
 
     /** The date of an all-day moment, at UTC midnight. */
@@ -286,6 +300,15 @@ object GraphCalendarMapper {
         val minutes = reminders.minOrNull()
         put("isReminderOn", minutes != null)
         if (minutes != null) put("reminderMinutesBeforeStart", minutes)
+        // A patch without it leaves what the event has.
+        ical.origin?.takeIf { ical.recurrenceId == null }?.let { origin ->
+            putJsonArray("singleValueExtendedProperties") {
+                addJsonObject {
+                    put("id", ORIGIN_PROPERTY)
+                    put("value", "${origin.sequence}:${origin.uid}")
+                }
+            }
+        }
         if (ical.recurrenceId == null) {
             val start = Instant.ofEpochMilli(ical.start).atZone(zone).toLocalDate()
             val zoneId = if (TimeZones.isUtc(zone)) "UTC" else zone.id

@@ -1,6 +1,7 @@
 package com.celander.app.event
 
 import androidx.lifecycle.SavedStateHandle
+import com.celander.app.intake.ImportNotes
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.core.places.PlaceSuggestion
 import com.celander.app.testing.TestEnvironment
@@ -59,7 +60,7 @@ class PlaceSuggestionsFlowTest {
 
     @Test
     fun suggestionsStartAtThreeCharactersAndAPickTakesThePlace() = runBlocking {
-        val editor = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, places)
+        val editor = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, places, ImportNotes(env.context, env.db.eventDao()))
         editor.open(EditorRequest.NewEvent(LocalDate.of(2026, 10, 25).toEpochDay()))
         withTimeout(5_000) { editor.state.first { it.draft != null } }
         val watcher = CoroutineScope(Dispatchers.Unconfined).apply { launch { editor.placeSuggestions.collect { } } }

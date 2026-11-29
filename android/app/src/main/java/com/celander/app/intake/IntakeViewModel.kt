@@ -188,6 +188,8 @@ class IntakeViewModel @Inject constructor(
 
     suspend fun conflicts(timing: EventTiming): List<EventOccurrence> = intake.conflicts(timing, null, time.zone())
 
+    suspend fun duplicate(title: String, timing: EventTiming): EventOccurrence? = intake.duplicate(title, timing, time.zone())
+
     fun select(index: Int?) = review { it.copy(selected = index) }
 
     fun setCalendar(id: Long) {

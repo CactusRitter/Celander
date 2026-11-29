@@ -642,6 +642,9 @@
     <string name="intake_deleted">Removed from your calendar.</string>
     <string name="intake_conflicts_time">Also at this time</string>
     <string name="intake_conflicts_day">Also on this day</string>
+    <string name="intake_duplicate_title">Already in your calendar</string>
+    <string name="intake_duplicate_hint">You can open it, or save to add it anyway.</string>
+    <string name="intake_duplicate_open">Open event</string>
     <string name="intake_delete_title">Delete this event?</string>
     <string name="intake_delete_message">“%s” will be removed from your calendar.</string>
     <string name="intake_delete_occurrence_message">This date of “%s” will be removed. The rest of the series stays.</string>

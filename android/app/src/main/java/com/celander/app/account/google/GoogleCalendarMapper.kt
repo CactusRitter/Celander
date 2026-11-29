@@ -5,6 +5,7 @@ import com.celander.app.account.RemoteEvent
 import com.celander.app.core.ical.ContentLine
 import com.celander.app.core.ical.ICalDates
 import com.celander.app.core.ical.ICalEvent
+import com.celander.app.core.ical.InviteOrigin
 import com.celander.app.core.model.AccessRole
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +29,8 @@ import kotlinx.serialization.json.intOrNull
 /** Google Calendar's JSON (API v3) as the app's provider types. */
 object GoogleCalendarMapper {
     private const val DAY_MS = 86_400_000L
+    private const val ORIGIN_UID = "celanderUid"
+    private const val ORIGIN_SEQUENCE = "celanderSequence"
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
@@ -120,11 +123,19 @@ object GoogleCalendarMapper {
             recurrenceAllDay = original?.allDay,
             recurrenceTimeZone = original?.zone,
             cancelled = cancelled,
+            origin = if (original == null) origin(json) else null,
         )
         return RemoteEvent(
             id, etag, updated, ical, reminders = reminders(json.obj("reminders")),
             eventType = json.str("eventType"), birthdayContact = json.obj("birthdayProperties")?.str("contact"),
         )
+    }
+
+    /** The private properties that keep the UID of an invitation with the event, which has an iCalUID of Google's. */
+    private fun origin(json: JsonObject): InviteOrigin? {
+        val own = json.obj("extendedProperties")?.obj("private") ?: return null
+        val uid = own.str(ORIGIN_UID)?.takeIf { it.isNotBlank() } ?: return null
+        return InviteOrigin(uid, own.str(ORIGIN_SEQUENCE)?.toIntOrNull() ?: 0)
     }
 
     /** The popup reminders an event carries; null when it uses the calendar's own defaults (which the app does not know). */
@@ -176,6 +187,15 @@ object GoogleCalendarMapper {
                 }
             }
             putJsonArray("recurrence") { lines.forEach { add(it) } }
+        }
+        // A patch merges these into what the event has; edits without an origin leave them alone.
+        ical.origin?.takeIf { ical.recurrenceId == null }?.let { origin ->
+            putJsonObject("extendedProperties") {
+                putJsonObject("private") {
+                    put(ORIGIN_UID, origin.uid)
+                    put(ORIGIN_SEQUENCE, origin.sequence.toString())
+                }
+            }
         }
         putJsonObject("reminders") {
             put("useDefault", false)

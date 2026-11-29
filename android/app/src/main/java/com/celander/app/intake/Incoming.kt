@@ -106,6 +106,7 @@ object Incoming {
             exdates = event.exdates.filter { it in -MAX_MILLIS..MAX_MILLIS }.take(MAX_EXCEPTIONS),
             recurrenceId = event.recurrenceId?.takeIf { it in -MAX_MILLIS..MAX_MILLIS },
             extra = null,
+            origin = null,
         )
     }
 }
@@ -147,5 +148,6 @@ data class IncomingEvent(
         description = shown.description,
         rrule = shown.rrule,
         uid = uid,
+        sequence = sequence,
     )
 }
