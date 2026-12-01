@@ -160,6 +160,7 @@ class AccountRepository @Inject constructor(
             )
             tokens.save(AccountTokens.key(id), result.tokens)
             existing?.let { dao.updateAccount(it.copy(status = AccountStatus.OK.name, lastError = null)) }
+            push.get().reconsider(result.email)
             AddAccountResult.Added(id, result.email, syncAccount(id))
         }
     }

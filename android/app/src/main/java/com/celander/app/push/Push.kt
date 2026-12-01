@@ -1,15 +1,21 @@
 package com.celander.app.push
 
 import android.content.Context
+import android.os.Build
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.celander.app.BuildConfig
 import com.celander.app.account.AccountRepository
+import com.celander.app.account.SyncOutcome
 import com.celander.app.account.AccountTokens
 import com.ce.kit.auth.GoogleAuth
 import com.ce.kit.auth.MicrosoftAuth
@@ -42,12 +48,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -109,6 +113,10 @@ class PushManager @Inject constructor(
     private val json = "application/json; charset=utf-8".toMediaType()
     private val prefs get() = context.getSharedPreferences("push_calendar", Context.MODE_PRIVATE)
     private val tokens = AccountTokens(store, google, microsoft)
+    private val unsupported get() = PushUnsupported(prefs)
+
+    /** The account signed in again: the calendars Google refused to watch are asked once more at the next [sync]. */
+    fun reconsider(email: String) = unsupported.forget(email)
 
     /** Follows the switch and the accounts: every change runs [sync], and the daily renewal exists only while it is on. */
     fun start(scope: CoroutineScope) {
@@ -201,6 +209,7 @@ class PushManager @Inject constructor(
                 channels += existing
                 continue
             }
+            if (unsupported.skips(account.identifier, calendar.remoteId)) continue
             val id = UUID.randomUUID().toString()
             val secret = UUID.randomUUID().toString()
             val body = JSONObject().put("id", id).put("type", "web_hook").put("address", Push.relay("/gcal")).put("token", secret)
@@ -212,6 +221,7 @@ class PushManager @Inject constructor(
                 // A calendar that cannot be watched (holidays, birthdays…) is left to the polling; the others go on.
                 if (e.code == 400 || e.code == 403 || e.code == 404) {
                     AppLog.i("push", "calendar ...${calendar.calendarId} not watched: ${e.message}")
+                    if (PushUnsupported.isPermanent(e.code, e.reason)) unsupported.remember(account.identifier, calendar.remoteId)
                     continue
                 }
                 throw e
@@ -327,10 +337,13 @@ class PushManager @Inject constructor(
 
     private fun saveState(state: JSONObject) = prefs.edit().putString("state", state.toString()).apply()
 
-    /** The account (by address) a wake-up names; its sync is the quick one the app does anyway. */
-    suspend fun syncAccountOf(email: String) {
-        val account = dao.accounts().firstOrNull { it.identifier.equals(email, ignoreCase = true) } ?: return
-        accounts.syncAccount(account.id)
+    /**
+     * The account (by address) a wake-up names; its sync is the quick one the app does anyway. False when it failed for a
+     * passing reason and is worth another try.
+     */
+    suspend fun syncAccountOf(email: String): Boolean {
+        val account = dao.accounts().firstOrNull { it.identifier.equals(email, ignoreCase = true) } ?: return true
+        return accounts.syncAccount(account.id) !is SyncOutcome.Failed
     }
 
     /**
@@ -347,6 +360,7 @@ class PushManager @Inject constructor(
                 val emails = mutableListOf<String>()
                 for (account in gone) {
                     val email = account.identifier.lowercase()
+                    unsupported.forget(email)
                     val before = saved[email] ?: continue
                     try {
                         if (AccountType.valueOf(account.type) == AccountType.GOOGLE) googleSetup(account, before, false) else microsoftSetup(account, before, false)
@@ -385,7 +399,7 @@ interface PushEntryPoint {
     fun push(): PushManager
 }
 
-/** Receives the wake-up and syncs the account it names. */
+/** Receives the wake-up and leaves the sync of the account it names to [PushSyncWorker]. */
 class PushService : FirebaseMessagingService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -399,11 +413,41 @@ class PushService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val type = message.data["type"]
         if (type != "gcal" && type != "mscal") return
-        val email = message.data["email"].orEmpty()
+        val email = message.data["email"].orEmpty().lowercase()
+        if (email.isEmpty()) return
         AppLog.i("push", "wake-up received ($type)")
-        // A high-priority message gives the app a few seconds: the sync runs right here, with a limit.
-        runBlocking(Dispatchers.IO) {
-            withTimeoutOrNull(20_000) { runCatching { manager().syncAccountOf(email) } }
+        // Returns at once: these messages are delivered one by one, and a sync here would give one sync per message.
+        PushSyncWorker.wakeUp(applicationContext, email)
+    }
+}
+
+/**
+ * The sync a wake-up asks for. One queue per account, so runs do not overlap; every wake-up appends a run, and
+ * [PushWakeUps] makes all but the needed ones do nothing.
+ */
+class PushSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val email = inputData.getString(EMAIL) ?: return Result.success()
+        val push = EntryPointAccessors.fromApplication(applicationContext, PushEntryPoint::class.java).push()
+        val done = wakeUps(applicationContext).run(email) { push.syncAccountOf(email) }
+        // After a few tries the 15-minute run takes care of it; success, so that the queue goes on.
+        return if (done || runAttemptCount >= MAX_RETRIES) Result.success() else Result.retry()
+    }
+
+    companion object {
+        private const val EMAIL = "email"
+        private const val MAX_RETRIES = 3
+
+        private fun wakeUps(context: Context) = PushWakeUps(context.getSharedPreferences("push_wakeups", Context.MODE_PRIVATE))
+
+        fun wakeUp(context: Context, email: String) {
+            wakeUps(context).note(email)
+            val request = OneTimeWorkRequestBuilder<PushSyncWorker>()
+                .setInputData(workDataOf(EMAIL to email))
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            // Before Android 12 expedited work needs a visible notification: plain work there.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) request.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            WorkManager.getInstance(context).enqueueUniqueWork("push-sync-$email", ExistingWorkPolicy.APPEND_OR_REPLACE, request.build())
         }
     }
 }

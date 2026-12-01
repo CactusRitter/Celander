@@ -15,6 +15,7 @@ Rutas relativas a `android/app/src/main/java/com/celander/app/`. Lo compartido: 
 ## Cuentas y orígenes
 - Google Calendar, Microsoft, suscripción .ics por URL, calendario local, importar/exportar .ics (account/, core/ical/)
 - Cumpleaños de contactos de Google, opcional (account/google/BirthdayEvents.kt)
+- Avisos al instante (push/): Google y Microsoft despiertan el móvil por FCM; las ráfagas se juntan (mínimo 10 s entre sincronizaciones por cuenta, ninguna queda sin atender); calendarios que Google no deja vigilar se saltan 30 días y quedan en sondeo
 
 ## Desde otras apps (intake/)
 - Calendario del sistema para cualquier app: INSERT / EDIT sin id de eventos (título, lugar, descripción, inicio, fin, todo el día, RRULE, EXTRA_EMAIL como línea «Invitados») abre el editor, con aviso de lo que hay a esa hora
