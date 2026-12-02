@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+
+## 2.5.1 — 2026-12-03
 - Avisos al instante: una ráfaga de avisos (4-8 tras crear un evento) ya no lanza una sincronización por aviso: la primera es inmediata y las demás se juntan en otra unos 10 s después; ninguno queda sin atender. Tests unitarios; sin probar con avisos reales.
 - Avisos al instante: los calendarios que Google no permite vigilar (`pushNotSupportedForRequestedResource`) se recuerdan y no se vuelven a pedir en 30 días (o hasta volver a iniciar sesión en la cuenta); siguen sincronizándose por sondeo. Tests unitarios; sin probar con la cuenta real.
 

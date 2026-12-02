@@ -1,3 +1,7 @@
+## 2.5.1
+- Sofort-Benachrichtigungen: Eine Welle von Meldungen (4-8 nach dem Anlegen eines Termins) löst jetzt nur noch eine zusätzliche Synchronisierung aus statt einer pro Meldung.
+- Kalender, die Google nicht überwachen lässt, werden gemerkt und 30 Tage lang nicht erneut angefragt; sie werden weiter per Abfrage synchronisiert.
+
 ## 2.5.0
 - Celander ist jetzt der Kalender für andere Apps: „Neuer Termin“ aus jeder App und .ics-Dateien öffnen sich hier – du prüfst immer vor dem Speichern und siehst, was zu der Zeit schon ansteht.
 - Einladungen, die du schon hast, werden erkannt: Termin aktualisieren oder löschen statt doppelt anlegen, auch auf deinen anderen Geräten.

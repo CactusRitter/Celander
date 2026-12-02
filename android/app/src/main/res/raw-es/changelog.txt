@@ -1,3 +1,7 @@
+## 2.5.1
+- Avisos al instante: una ráfaga de avisos (4-8 al crear un evento) ya no lanza una sincronización por aviso, sino una sola adicional.
+- Los calendarios que Google no deja vigilar se recuerdan y no se vuelven a pedir en 30 días; siguen sincronizándose por sondeo.
+
 ## 2.5.0
 - Celander ya sirve de calendario para otras apps: el «nuevo evento» de cualquier app y los archivos .ics se abren aquí, siempre para revisar antes de guardar, con aviso de lo que ya hay a esa hora.
 - Reconoce las invitaciones que ya tienes: actualiza o borra el evento en vez de duplicarlo, también en tus otros dispositivos.
