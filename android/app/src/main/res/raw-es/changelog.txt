@@ -1,3 +1,6 @@
+## 2.5.2
+- Añadir al calendario: los saltos de línea en las notas de algunas invitaciones ya no salen como «\n».
+
 ## 2.5.1
 - Avisos al instante: una ráfaga de avisos (4-8 al crear un evento) ya no lanza una sincronización por aviso, sino una sola adicional.
 - Los calendarios que Google no deja vigilar se recuerdan y no se vuelven a pedir en 30 días; siguen sincronizándose por sondeo.

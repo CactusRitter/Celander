@@ -1,3 +1,6 @@
+## 2.5.2
+- Zum Kalender hinzufügen: Zeilenumbrüche in den Notizen mancher Einladungen erscheinen nicht mehr als „\n“.
+
 ## 2.5.1
 - Sofort-Benachrichtigungen: Eine Welle von Meldungen (4-8 nach dem Anlegen eines Termins) löst jetzt nur noch eine zusätzliche Synchronisierung aus statt einer pro Meldung.
 - Kalender, die Google nicht überwachen lässt, werden gemerkt und 30 Tage lang nicht erneut angefragt; sie werden weiter per Abfrage synchronisiert.

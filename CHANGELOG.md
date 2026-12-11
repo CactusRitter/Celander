@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+
+## 2.5.2 — 2026-12-11
 - Añadir al calendario desde un .ics o desde Cemail: los saltos de línea que algunos remitentes escapan dos veces ya no salen escritos como «\n» en las notas.
 
 ## 2.5.1 — 2026-12-03
