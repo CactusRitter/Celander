@@ -100,4 +100,11 @@ class IncomingTest {
         assertEquals(500, entry.shown.summary.length)
         assertNull(entry.shown.rrule)
     }
+
+    @Test
+    fun lineBreaksEscapedTwiceAreLineBreaks() {
+        val twice = entry(ics(vevent(more = arrayOf("""DESCRIPTION:Nummer: 161\\nDatum: 15:00 Uhr:\\r\\nBesucher\, 7"""))))
+        assertEquals("Nummer: 161\nDatum: 15:00 Uhr:\nBesucher, 7", twice.shown.description)
+        assertEquals("""C:\new""", entry(ics(vevent(more = arrayOf("""DESCRIPTION:C:\\new""")))).shown.description)
+    }
 }

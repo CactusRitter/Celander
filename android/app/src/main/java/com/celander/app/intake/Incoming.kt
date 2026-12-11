@@ -94,14 +94,20 @@ object Incoming {
 
     private val BOM = 0xFEFF.toChar().toString()
 
+    /**
+     * Some senders escape twice, so a line break arrives as the two characters "\n": it is read as what was meant (not
+     * in a Windows path such as C:\new). Only here, not in the parser: Celander's own files keep their text as it is.
+     */
+    private val WRITTEN_BREAK = Regex("""(?<!\b[A-Za-z]:)(\\r)?\\n""")
+
     private fun sanitize(event: ICalEvent): ICalEvent? {
         if (event.start !in -MAX_MILLIS..MAX_MILLIS || event.end !in -MAX_MILLIS..MAX_MILLIS) return null
         if (event.end - event.start > MAX_SPAN_MS) return null
         return event.copy(
             uid = event.uid.take(MAX_LINE),
-            summary = event.summary.trim().take(MAX_LINE),
-            location = event.location.trim().take(MAX_LINE),
-            description = event.description.trim().take(MAX_TEXT),
+            summary = event.summary.replace(WRITTEN_BREAK, " ").trim().take(MAX_LINE),
+            location = event.location.replace(WRITTEN_BREAK, " ").trim().take(MAX_LINE),
+            description = event.description.replace(WRITTEN_BREAK, "\n").trim().take(MAX_TEXT),
             rrule = event.rrule?.take(MAX_LINE)?.takeIf { rule -> runCatching { RRule.parse(rule) != null }.getOrDefault(false) },
             exdates = event.exdates.filter { it in -MAX_MILLIS..MAX_MILLIS }.take(MAX_EXCEPTIONS),
             recurrenceId = event.recurrenceId?.takeIf { it in -MAX_MILLIS..MAX_MILLIS },
