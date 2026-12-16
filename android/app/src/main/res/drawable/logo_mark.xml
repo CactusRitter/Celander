@@ -5,14 +5,14 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="52"
-    android:viewportHeight="52">
+    android:viewportWidth="60"
+    android:viewportHeight="60">
     <group
-        android:translateX="-24"
-        android:translateY="-24">
+        android:translateX="-28"
+        android:translateY="-24.5">
         <path
-            android:pathData="M37,36 H65 A6,6 0 0 1 71,42 V66 A6,6 0 0 1 65,72 H37 A6,6 0 0 1 31,66 V42 A6,6 0 0 1 37,36 Z
-                              M31,48 H71 M42,31 V40 M60,31 V40"
+            android:pathData="M37,42 H71 A6,6 0 0 1 77,48 V68 A6,6 0 0 1 71,74 H37 A6,6 0 0 1 31,68 V48 A6,6 0 0 1 37,42 Z
+                          M31,53 H77 M43,35 V44 M65,35 V44"
             android:strokeWidth="5"
             android:strokeLineCap="round"
             android:strokeLineJoin="round">
@@ -20,8 +20,8 @@
                 <gradient
                     android:type="linear"
                     android:startX="31"
-                    android:startY="31"
-                    android:endX="76"
+                    android:startY="35"
+                    android:endX="77"
                     android:endY="74">
                     <item android:offset="0" android:color="#FF4A4FD8" />
                     <item android:offset="0.55" android:color="#FFB565D9" />
@@ -31,6 +31,6 @@
         </path>
         <path
             android:fillColor="#FFF08C7A"
-            android:pathData="M76,74 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+            android:pathData="M83,36.6 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
     </group>
 </vector>
