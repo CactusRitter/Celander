@@ -62,7 +62,7 @@ import com.celander.app.calendar.components.TaskRow
 import com.celander.app.core.model.TaskItem
 import com.celander.app.core.ui.Formats
 import com.ce.kit.ui.theme.CeTheme
-import com.celander.app.ui.EmptyState
+import com.ce.kit.ui.EmptyState
 import com.ce.kit.ui.PlainIconButton
 import com.celander.app.ui.Sizes
 import com.celander.app.ui.SkeletonRows

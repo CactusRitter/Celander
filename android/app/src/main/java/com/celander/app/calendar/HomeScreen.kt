@@ -59,7 +59,7 @@ import com.celander.app.core.time.CalendarMath
 import com.celander.app.core.ui.Formats
 import com.celander.app.core.ui.rememberFormats
 import com.ce.kit.ui.theme.CeTheme
-import com.celander.app.ui.ErrorState
+import com.ce.kit.ui.ErrorState
 import com.ce.kit.ui.glass.GlassLayers
 import com.celander.app.ui.GlassSnackbarHost
 import com.ce.kit.ui.MotionConfig

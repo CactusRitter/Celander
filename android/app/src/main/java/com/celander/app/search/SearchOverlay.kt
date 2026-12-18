@@ -83,7 +83,7 @@ import com.celander.app.core.model.TaskItem
 import com.celander.app.core.ui.Formats
 import com.celander.app.ui.CalendarColor
 import com.ce.kit.ui.theme.CeTheme
-import com.celander.app.ui.EmptyState
+import com.ce.kit.ui.EmptyState
 import com.ce.kit.ui.MotionTokens
 import com.ce.kit.ui.PlainIconButton
 import com.ce.kit.ui.SelectableChip

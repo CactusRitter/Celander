@@ -101,7 +101,7 @@ import com.celander.app.core.ui.Formats
 import com.celander.app.ui.CalendarColor
 import com.ce.kit.ui.theme.CeTheme
 import com.celander.app.ui.ChipTextStyle
-import com.celander.app.ui.EmptyState
+import com.ce.kit.ui.EmptyState
 import com.celander.app.ui.LimitedFontScale
 import com.ce.kit.ui.PlainIconButton
 import com.celander.app.ui.Sizes
