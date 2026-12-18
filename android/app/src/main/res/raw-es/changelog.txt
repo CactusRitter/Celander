@@ -1,3 +1,7 @@
+## 3.0.0
+- Celander comparte ahora su base con Cemail, Cenotes y Cehome (CeKit): los menús, los ajustes y la pantalla de copia de seguridad son los comunes. Los títulos de grupo del menú lateral salen en el color de acento y sin mayúsculas, como en Cemail.
+- Copia de seguridad: los diálogos y las casillas marcadas ya sobreviven al girar la pantalla.
+
 ## 2.5.4
 - Tableta: los Ajustes se pueden llevar a la izquierda, al centro o a la derecha con las flechas de los lados (deslizando en el espacio libre), igual en todas las apps Ce; se quedan donde los dejes. Viene de CeKit (`Dockable`).
 - El menú (☰) ya no se abre deslizando desde el borde: solo con su botón, igual en todas las apps Ce. Deslizar sí lo cierra.

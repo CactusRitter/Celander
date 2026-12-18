@@ -1,3 +1,7 @@
+## 3.0.0
+- Celander teilt jetzt seine Basis mit Cemail, Cenotes und Cehome (CeKit): Menüs, Einstellungen und der Datensicherungsbildschirm sind die gemeinsamen. Die Gruppentitel im Seitenmenü erscheinen in der Akzentfarbe und ohne Großbuchstaben, wie in Cemail.
+- Datensicherung: Die Dialoge und die angekreuzten Felder bleiben beim Drehen des Bildschirms erhalten.
+
 ## 2.5.4
 - Tablet: Die Einstellungen lassen sich mit den Pfeilen an den Seiten (durch Wischen im freien Raum) nach links, in die Mitte oder nach rechts schieben, gleich in allen Ce-Apps; sie bleiben, wo du sie lässt. Kommt aus CeKit (`Dockable`).
 - Das Menü (☰) öffnet sich nicht mehr durch Wischen vom Rand, nur noch mit seiner Taste, gleich in allen Ce-Apps. Wischen schließt es weiterhin.

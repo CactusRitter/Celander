@@ -1,3 +1,7 @@
+## 3.0.0
+- Celander now shares its base with Cemail, Cenotes and Cehome (CeKit): menus, settings and the backup screen are the common ones. The side menu group titles show in the accent colour, without capitals, as in Cemail.
+- Backup: the dialogs and the ticked boxes now survive rotating the screen.
+
 ## 2.5.4
 - Tablet: Settings can be moved to the left, centre or right with the arrows at the sides (by swiping in the free space), the same in all Ce apps; they stay where you leave them. Comes from CeKit (`Dockable`).
 - The menu (☰) no longer opens by swiping from the edge: only with its button, the same in all Ce apps. Swiping still closes it.
