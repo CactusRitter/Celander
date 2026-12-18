@@ -1,3 +1,7 @@
+## 2.5.4
+- Tablet: Die Einstellungen lassen sich mit den Pfeilen an den Seiten (durch Wischen im freien Raum) nach links, in die Mitte oder nach rechts schieben, gleich in allen Ce-Apps; sie bleiben, wo du sie lässt. Kommt aus CeKit (`Dockable`).
+- Das Menü (☰) öffnet sich nicht mehr durch Wischen vom Rand, nur noch mit seiner Taste, gleich in allen Ce-Apps. Wischen schließt es weiterhin.
+
 ## 2.5.3
 - Neues Symbol: das Zeichen in der Mitte und ein Korallenpunkt oben rechts, gleich in allen Ce-Apps.
 

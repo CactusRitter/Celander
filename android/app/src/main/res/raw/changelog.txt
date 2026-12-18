@@ -1,3 +1,7 @@
+## 2.5.4
+- Tablet: Settings can be moved to the left, centre or right with the arrows at the sides (by swiping in the free space), the same in all Ce apps; they stay where you leave them. Comes from CeKit (`Dockable`).
+- The menu (☰) no longer opens by swiping from the edge: only with its button, the same in all Ce apps. Swiping still closes it.
+
 ## 2.5.3
 - New icon: the symbol is centred, with a coral dot at the top right, the same in all Ce apps.
 

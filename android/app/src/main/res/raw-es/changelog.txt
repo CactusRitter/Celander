@@ -1,3 +1,7 @@
+## 2.5.4
+- Tableta: los Ajustes se pueden llevar a la izquierda, al centro o a la derecha con las flechas de los lados (deslizando en el espacio libre), igual en todas las apps Ce; se quedan donde los dejes. Viene de CeKit (`Dockable`).
+- El menú (☰) ya no se abre deslizando desde el borde: solo con su botón, igual en todas las apps Ce. Deslizar sí lo cierra.
+
 ## 2.5.3
 - Icono nuevo: el símbolo centrado y un punto coral arriba a la derecha, igual en todas las apps Ce.
 
