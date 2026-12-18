@@ -69,10 +69,11 @@ fun HomeTopBar(
 ) {
     val motion = LocalMotion.current
     val colors = MaterialTheme.colorScheme
-    Layout(
-        modifier = modifier.fillMaxWidth().height(Sizes.topBar).padding(horizontal = 16.dp),
-        content = {
-            GlassIconButton(Icons.Outlined.Menu, stringResource(R.string.menu_open), onMenu)
+    com.ce.kit.ui.CeHeader(
+        modifier = modifier.padding(horizontal = 16.dp),
+        height = Sizes.topBar,
+        start = { GlassIconButton(Icons.Outlined.Menu, stringResource(R.string.menu_open), onMenu) },
+        title = {
             AnimatedContent(
                 targetState = title,
                 transitionSpec = { fadeIn(motion.fade()) togetherWith fadeOut(motion.fade()) },
@@ -87,6 +88,8 @@ fun HomeTopBar(
                     modifier = Modifier.semantics { heading() },
                 )
             }
+        },
+        end = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AnimatedVisibility(
                     visible = showToday,
@@ -98,24 +101,7 @@ fun HomeTopBar(
                 ActionPill(onAdd, onSearch)
             }
         },
-    ) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val leading = measurables[0].measure(loose)
-        val trailing = measurables[2].measure(loose)
-        val gap = 8.dp.roundToPx()
-        val width = constraints.maxWidth
-        val centred = width - 2 * (maxOf(leading.width, trailing.width) + gap)
-        val free = width - leading.width - trailing.width - 2 * gap
-        // The heading may use all the room between the buttons; it is centred whenever it fits.
-        val heading = measurables[1].measure(loose.copy(maxWidth = free.coerceAtLeast(0)))
-        val x = if (heading.width <= centred) (width - heading.width) / 2 else leading.width + gap + (free - heading.width) / 2
-        val height = constraints.maxHeight
-        layout(width, height) {
-            leading.placeRelative(0, (height - leading.height) / 2)
-            heading.placeRelative(x, (height - heading.height) / 2)
-            trailing.placeRelative(width - trailing.width, (height - trailing.height) / 2)
-        }
-    }
+    )
 }
 
 private val HeadingMinSize = 16.sp
