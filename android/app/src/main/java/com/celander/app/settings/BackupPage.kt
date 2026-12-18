@@ -1,5 +1,6 @@
 package com.celander.app.settings
 
+import com.ce.kit.ui.settings.RestoreRow
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -216,34 +217,3 @@ internal fun BackupDialogs(controller: BackupController) {
     }
 }
 
-/**
- * One choice of the dialogs: a check box and its label, the whole row toggles. The box is the same one as in a task
- * (Material's, or the Windows 98 one in Retro 98), so it follows every design.
- */
-@Composable
-private fun RestoreRow(label: Int, checked: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
-            .padding(vertical = 4.dp),
-    ) {
-        TaskCheckbox(
-            checked = checked,
-            onCheckedChange = null,
-            modifier = Modifier.padding(start = 2.dp, end = 14.dp),
-            size = 18.dp,
-        ) {
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = null,
-                    colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.padding(end = 12.dp),
-                )
-            }
-        }
-        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-    }
-}

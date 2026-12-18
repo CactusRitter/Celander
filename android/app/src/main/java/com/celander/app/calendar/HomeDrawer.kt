@@ -1,5 +1,6 @@
 package com.celander.app.calendar
 
+import com.ce.kit.ui.SectionTitle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -103,13 +104,4 @@ fun ColumnScope.HomeDrawerContent(
     }
 }
 
-@Composable
-private fun SectionTitle(text: Int) {
-    Text(
-        stringResource(text),
-        Modifier.padding(start = 16.dp, top = 4.dp, bottom = 2.dp),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
 
