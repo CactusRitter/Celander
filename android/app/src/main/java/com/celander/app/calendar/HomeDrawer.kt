@@ -63,23 +63,12 @@ fun ColumnScope.HomeDrawerContent(
     onOpenSettings: () -> Unit,
 ) {
     run {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(
-                Modifier
-                    .pressScale(0.85f)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.action_settings), onClick = onOpenSettings),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Outlined.Settings, stringResource(R.string.action_settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        com.ce.kit.ui.DrawerSettingsButton(stringResource(R.string.action_settings), onOpenSettings)
         SectionTitle(R.string.drawer_views)
         HomeDestination.entries.forEach { destination ->
             val selected = destination == current
-            DrawerRow(
-                icon = { Icon(destination.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
+            com.ce.kit.ui.DrawerRow(
+                icon = destination.icon,
                 text = stringResource(destination.label),
                 selected = selected,
                 onClick = { onSelectView(destination) },
@@ -99,23 +88,18 @@ fun ColumnScope.HomeDrawerContent(
                 )
             }
             list.forEach { calendar ->
-                DrawerRow(
-                    icon = {
-                        Icon(
-                            if (calendar.visible) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
-                            null,
-                            tint = CalendarColor.fromKey(calendar.colorKey).color(),
-                        )
-                    },
+                com.ce.kit.ui.DrawerRow(
+                    icon = if (calendar.visible) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
+                    iconTint = CalendarColor.fromKey(calendar.colorKey).color(),
                     text = calendar.name,
                     selected = false,
                     onClick = { onToggleCalendar(calendar) },
                 )
             }
         }
-        DrawerRow(icon = { Icon(Icons.Outlined.Tune, null) }, text = stringResource(R.string.drawer_manage_calendars), selected = false, onClick = onManageCalendars)
+        com.ce.kit.ui.DrawerRow(Icons.Outlined.Tune, stringResource(R.string.drawer_manage_calendars), false, onManageCalendars)
         HorizontalDivider(Modifier.padding(vertical = 6.dp, horizontal = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        DrawerRow(icon = { Icon(Icons.Outlined.AccountCircle, null) }, text = stringResource(R.string.drawer_accounts), selected = false, onClick = onOpenAccounts)
+        com.ce.kit.ui.DrawerRow(Icons.Outlined.AccountCircle, stringResource(R.string.drawer_accounts), false, onOpenAccounts)
     }
 }
 
@@ -129,25 +113,3 @@ private fun SectionTitle(text: Int) {
     )
 }
 
-@Composable
-private fun DrawerRow(icon: @Composable () -> Unit, text: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .pressScale(0.96f)
-            .fillMaxWidth()
-            .glass(RoundedCornerShape(50), if (selected) GlassKind.Pinned else GlassKind.Card)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        icon()
-        Text(
-            text,
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-        )
-    }
-}
