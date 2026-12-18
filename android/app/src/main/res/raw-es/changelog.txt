@@ -1,3 +1,6 @@
+## 2.5.3
+- Icono nuevo: el símbolo centrado y un punto coral arriba a la derecha, igual en todas las apps Ce.
+
 ## 2.5.2
 - Añadir al calendario: los saltos de línea en las notas de algunas invitaciones ya no salen como «\n».
 

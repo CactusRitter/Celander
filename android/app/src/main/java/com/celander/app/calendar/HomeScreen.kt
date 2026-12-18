@@ -98,7 +98,8 @@ fun HomeScreen(
         BackHandler(enabled = drawer.isOpen) { drawerScope.launch { drawer.close() } }
         androidx.compose.material3.ModalNavigationDrawer(
             drawerState = drawer,
-            gesturesEnabled = state?.let { it.sheet == null && !it.searchOpen } ?: false,
+            // The menu opens only with its ☰ button, never with a swipe (César, 2026-12-18, the same in every Ce app); a swipe still closes it.
+            gesturesEnabled = drawer.isOpen && (state?.let { it.sheet == null && !it.searchOpen } ?: false),
             drawerContent = {
                 com.ce.kit.ui.GlassDrawerSheet(onDismiss = { drawerScope.launch { drawer.close() } }) {
                     HomeDrawerContent(

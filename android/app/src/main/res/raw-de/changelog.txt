@@ -1,3 +1,6 @@
+## 2.5.3
+- Neues Symbol: das Zeichen in der Mitte und ein Korallenpunkt oben rechts, gleich in allen Ce-Apps.
+
 ## 2.5.2
 - Zum Kalender hinzufügen: Zeilenumbrüche in den Notizen mancher Einladungen erscheinen nicht mehr als „\n“.
 

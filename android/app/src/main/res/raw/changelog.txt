@@ -1,3 +1,6 @@
+## 2.5.3
+- New icon: the symbol is centred, with a coral dot at the top right, the same in all Ce apps.
+
 ## 2.5.2
 - Add to calendar: line breaks in the notes of some invitations no longer show up as "\n".
 
