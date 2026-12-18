@@ -4,7 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 - Los títulos de grupo del menú lateral se ven como en Cemail: en el color de acento y sin mayúsculas. Por dentro, la fila de restaurar copia sale de CeKit.
-- Por dentro: la pantalla de copia de seguridad (botones, diálogos, mensajes) sale de CeKit. Al girar la pantalla con un diálogo de copia abierto se cierra; no se pierde ningún dato.
+- Por dentro: la pantalla de copia de seguridad (botones, diálogos, mensajes) sale de CeKit.
 
 ## 2.5.4 — 2026-12-18
 - Tableta: los Ajustes se pueden llevar a la izquierda, al centro o a la derecha con las flechas de los lados (deslizando en el espacio libre), igual en todas las apps Ce; se quedan donde los dejes. Viene de CeKit (`Dockable`).
