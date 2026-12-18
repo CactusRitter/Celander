@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Por dentro: la píldora de navegación inferior pasa a CeKit (`SlidingPill`); mismo aspecto y mismo arrastre.
 
 ## 3.0.0 — 2026-12-18
 - Los títulos de grupo del menú lateral se ven como en Cemail: en el color de acento y sin mayúsculas. Por dentro, la fila de restaurar copia sale de CeKit.

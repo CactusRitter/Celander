@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.celander.app.R
+import com.ce.kit.ui.glass.SlidingPill
 import com.ce.kit.ui.theme.CeTheme
 import com.celander.app.ui.Sizes
 import com.ce.kit.ui.blockTouchesBelow
@@ -90,10 +91,9 @@ private val ChevronSize = 16.dp
  * segment sits on a tinted container and, with a small chevron, opens the date picker. "New entry"
  * sits at the top, next to search ([HomeTopBar]).
  *
- * The tinted container behind the active segment is its own layer: it glides to a newly chosen
- * segment, and a finger sliding along the pill drags it along, ticking at every segment it passes
- * and opening that view right away. While the finger is down the segments keep their places (the
- * wide one stays where the slide began), so nothing shifts under it; lifting it lets them settle.
+ * The pill itself (the container that glides to the chosen segment, the slide of a finger along it, the
+ * ticks) is the kit's SlidingPill, the same as Cenotes' layout pill. While the finger is down the segments
+ * keep their places (the wide one stays where the slide began), and so does its date picker.
  */
 @Composable
 fun NavigationPill(
@@ -103,136 +103,16 @@ fun NavigationPill(
     onContextClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-
-    Box(modifier, contentAlignment = Alignment.Center) {
-        val outerPadding = 4.dp + 2.dp
-        val motion = LocalMotion.current
-        val haptics = rememberHaptics()
-        val scope = rememberCoroutineScope()
-        val currentOnSelect by rememberUpdatedState(onSelect)
-        val currentDestination by rememberUpdatedState(current)
-        val currentContextClick by rememberUpdatedState(onContextClick)
-        // During a slide: the segment that stays wide, as it was when the slide began.
-        var anchor by remember { mutableStateOf<HomeDestination?>(null) }
-        var anchorContextClick by remember { mutableStateOf<(() -> Unit)?>(null) }
-        val shown = anchor ?: current
-        val shownContextClick = if (anchor != null) anchorContextClick else onContextClick
-        // Segment bounds on screen and the left edge of the box that draws the container; their
-        // difference stays put while the pill itself moves (it is centered and changes width).
-        val onScreen = remember { mutableStateMapOf<HomeDestination, SegmentBounds>() }
-        var originX by remember { mutableFloatStateOf(0f) }
-        fun bounds(destination: HomeDestination) = onScreen[destination]?.shiftedBy(-originX)
-        val center = remember { Animatable(0f) }
-        val width = remember { Animatable(0f) }
-        var placed by remember { mutableStateOf(false) }
-        var hovered by remember { mutableStateOf<HomeDestination?>(null) }
-
-        // At rest the container sits behind the active segment and follows it when that changes.
-        val active = bounds(shown)
-        LaunchedEffect(active, hovered) {
-            if (active == null || hovered != null) return@LaunchedEffect
-            if (!placed) {
-                center.snapTo(active.center)
-                width.snapTo(active.width)
-                placed = true
-            } else {
-                launch { center.animateTo(active.center, motion.standard()) }
-                width.animateTo(active.width, motion.standard())
-            }
-        }
-
-        // blockTouchesBelow consumes presses on their way out of the pill, so the slide also takes
-        // a down that is already consumed.
-        Box(
-            Modifier
-                .glass(CircleShape, GlassKind.Chrome, elevation = 10.dp)
-                .pointerInput(destinations) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        val first = destinations.firstOrNull()?.let(::bounds) ?: return@awaitEachGesture
-                        val last = destinations.lastOrNull()?.let(::bounds) ?: return@awaitEachGesture
-                        // Only a slide that starts on the view segments, not on the + button.
-                        if (down.position.x !in first.left..last.right) return@awaitEachGesture
-                        val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
-                        anchor = currentDestination
-                        anchorContextClick = currentContextClick
-                        fun follow(x: Float) {
-                            val clamped = x.coerceIn(first.left, last.right)
-                            val under = destinations.minByOrNull { d -> bounds(d)?.distanceTo(clamped) ?: Float.MAX_VALUE } ?: return
-                            if (under != hovered) {
-                                if (hovered != null) haptics.tick()
-                                hovered = under
-                                if (under != currentDestination) currentOnSelect(under)
-                                bounds(under)?.let { scope.launch { width.animateTo(it.width, motion.standard()) } }
-                            }
-                            scope.launch { center.snapTo(clamped) }
-                        }
-                        follow(drag.position.x)
-                        horizontalDrag(drag.id) { change ->
-                            change.consume()
-                            follow(change.position.x)
-                        }
-                        hovered = null
-                        anchor = null
-                        anchorContextClick = null
-                    }
-                }
-                .blockTouchesBelow(),
-        ) {
-            Box(
-                Modifier
-                    .onGloballyPositioned { originX = it.positionInRoot().x }
-                    .drawBehind {
-                        if (!placed) return@drawBehind
-                        val height = Sizes.pillAddButton.toPx()
-                        drawRoundRect(
-                            color = colors.primaryContainer,
-                            topLeft = Offset(center.value - width.value / 2, (size.height - height) / 2),
-                            size = Size(width.value, height),
-                            cornerRadius = CornerRadius(height / 2),
-                        )
-                    }
-            ) {
-                Row(
-                    Modifier
-                        .height(Sizes.pillHeight)
-                        .padding(horizontal = outerPadding)
-                        .animateContentSize(motion.standard()),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    destinations.forEach { destination ->
-                        if (destination == HomeDestination.TASKS) PillDivider()
-                        val track = Modifier.onGloballyPositioned { onScreen[destination] = SegmentBounds.of(it) }
-                        if (destination == shown) {
-                            ActiveSegment(destination, shownContextClick, track)
-                        } else {
-                            IconSegment(destination, highlighted = destination == hovered, modifier = track, onClick = { onSelect(destination) })
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Where a segment sits along the pill, in px of the box that draws the container. */
-private data class SegmentBounds(val left: Float, val right: Float) {
-    val center get() = (left + right) / 2
-    val width get() = right - left
-
-    fun distanceTo(x: Float): Float = when {
-        x < left -> left - x
-        x > right -> x - right
-        else -> 0f
-    }
-
-    fun shiftedBy(dx: Float) = SegmentBounds(left + dx, right + dx)
-
-    companion object {
-        fun of(segment: LayoutCoordinates): SegmentBounds {
-            val left = segment.positionInRoot().x
-            return SegmentBounds(left, left + segment.size.width)
+    SlidingPill(
+        items = destinations, selected = current, onSelect = onSelect, context = onContextClick,
+        modifier = modifier,
+        height = Sizes.pillHeight, highlightHeight = Sizes.pillAddButton, contentPadding = 4.dp + 2.dp,
+        separatorBefore = { it == HomeDestination.TASKS },
+    ) { destination, state, track ->
+        if (state.selected) {
+            ActiveSegment(destination, state.context, track)
+        } else {
+            IconSegment(destination, highlighted = state.hovered, modifier = track, onClick = { onSelect(destination) })
         }
     }
 }
@@ -282,12 +162,3 @@ private fun ActiveSegment(destination: HomeDestination, onContextClick: (() -> U
     }
 }
 
-@Composable
-private fun PillDivider() {
-    Box(
-        Modifier
-            .padding(horizontal = 4.dp)
-            .size(width = Sizes.hairline, height = 24.dp)
-            .background(MaterialTheme.colorScheme.outline),
-    )
-}
