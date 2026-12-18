@@ -1,5 +1,7 @@
 package com.celander.app.settings
 
+import com.ce.kit.ui.settings.settingsGroup
+import com.ce.kit.ui.settings.SettingsDivider
 import com.ce.kit.ui.glass.glassTile
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background

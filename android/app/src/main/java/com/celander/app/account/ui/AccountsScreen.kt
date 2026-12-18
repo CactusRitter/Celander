@@ -1,5 +1,9 @@
 package com.celander.app.account.ui
 
+import com.ce.kit.ui.settings.settingsGroup
+import com.ce.kit.ui.settings.SettingsDivider
+import com.ce.kit.ui.settings.SettingsSwitchRow
+import com.ce.kit.ui.settings.SettingsRow
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -54,11 +58,7 @@ import com.celander.app.R
 import com.celander.app.core.database.AccountEntity
 import com.celander.app.core.model.AccountStatus
 import com.celander.app.core.model.AccountType
-import com.celander.app.settings.SettingsDivider
-import com.celander.app.settings.SettingsRow
 import com.celander.app.settings.SettingsScaffold
-import com.celander.app.settings.SettingsSwitchRow
-import com.celander.app.settings.settingsGroup
 import com.ce.kit.ui.settings.BigRow
 import com.ce.kit.ui.GlassDialog
 import com.ce.kit.ui.settings.IconBubble
