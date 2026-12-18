@@ -157,7 +157,7 @@ fun HomeScreen(
             val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val contentPadding = PaddingValues(
-                top = statusTop + Sizes.topBar + 4.dp,
+                top = statusTop + com.ce.kit.ui.CeHeaderHeight + 4.dp,
                 bottom = navBottom + Sizes.pillHeight + 12.dp * 2 + welcomeInset,
             )
             val horizontalInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)

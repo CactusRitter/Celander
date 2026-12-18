@@ -71,7 +71,6 @@ fun HomeTopBar(
     val colors = MaterialTheme.colorScheme
     com.ce.kit.ui.CeHeader(
         modifier = modifier.padding(horizontal = 16.dp),
-        height = Sizes.topBar,
         start = { GlassIconButton(Icons.Outlined.Menu, stringResource(R.string.menu_open), onMenu) },
         title = {
             AnimatedContent(
@@ -79,14 +78,7 @@ fun HomeTopBar(
                 transitionSpec = { fadeIn(motion.fade()) togetherWith fadeOut(motion.fade()) },
                 label = "heading",
             ) { text ->
-                BasicText(
-                    text,
-                    style = MaterialTheme.typography.titleLarge.copy(color = colors.onSurface, textAlign = TextAlign.Center),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = HeadingMinSize, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
-                    modifier = Modifier.semantics { heading() },
-                )
+                com.ce.kit.ui.CeHeaderTitle(text, shrinkToFit = true)
             }
         },
         end = {
@@ -104,7 +96,6 @@ fun HomeTopBar(
     )
 }
 
-private val HeadingMinSize = 16.sp
 
 /** Search and "new entry" side by side on one glass pill, both plain icons like the other buttons. */
 @Composable
