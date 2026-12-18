@@ -34,33 +34,16 @@ import com.ce.kit.ui.SoftButton
 import com.ce.kit.ui.blockTouchesBelow
 
 /** First-start card while the calendar is completely empty. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WelcomeCard(onCreate: () -> Unit, onLoadSamples: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Box(modifier.widthIn(max = 560.dp).fillMaxWidth().blockTouchesBelow().glass(RoundedCornerShape(18.dp), GlassKind.Chrome, elevation = 10.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.logo_mark), null, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    stringResource(R.string.welcome_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
-            Text(
-                stringResource(R.string.welcome_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccentButton(stringResource(R.string.welcome_create), onCreate, icon = Icons.Rounded.Add)
-                // Sample data is for testing only: debug builds.
-                if (com.celander.app.BuildConfig.DEBUG) SoftButton(stringResource(R.string.welcome_samples), onLoadSamples)
-            }
-        }
+    com.ce.kit.ui.WelcomeCard(
+        title = stringResource(R.string.welcome_title),
+        text = stringResource(R.string.welcome_message),
+        icon = { Image(painterResource(R.drawable.logo_mark), null, modifier = Modifier.size(28.dp)) },
+        modifier = modifier,
+    ) {
+        AccentButton(stringResource(R.string.welcome_create), onCreate, icon = Icons.Rounded.Add)
+        // Sample data is for testing only: debug builds.
+        if (com.celander.app.BuildConfig.DEBUG) SoftButton(stringResource(R.string.welcome_samples), onLoadSamples)
     }
 }
