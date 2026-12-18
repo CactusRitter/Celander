@@ -166,6 +166,8 @@ fun SettingsScreen(
         else -> stringResource(R.string.settings_title)
     }
 
+    // On a wide screen the column moves left, centre or right and stays there (CeKit, as in every Ce app).
+    com.ce.kit.ui.Dockable(current.settingsDock, { v -> viewModel.update { it.copy(settingsDock = v) } }) {
     SettingsScaffold(
         title = title,
         onBack = goBack,
@@ -234,6 +236,7 @@ fun SettingsScreen(
                 }
             }
         }
+    }
     }
 }
 

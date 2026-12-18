@@ -37,6 +37,7 @@ class SettingsRepository @Inject constructor(
         val depth3d = booleanPreferencesKey("depth_3d")
         val transparency = intPreferencesKey("transparency")
         val checkUpdates = booleanPreferencesKey("check_updates")
+        val settingsDock = intPreferencesKey("settings_dock")
 
         /** Replaced by [customHue] (the colour picked by hue); read once to carry an earlier choice over. */
         val legacyAccentHue = floatPreferencesKey("accent_hue")
@@ -104,6 +105,7 @@ class SettingsRepository @Inject constructor(
             depth3d = this[Keys.depth3d] ?: d.depth3d,
             transparency = transparency,
             checkUpdates = this[Keys.checkUpdates] ?: d.checkUpdates,
+            settingsDock = (this[Keys.settingsDock] ?: d.settingsDock).coerceIn(-1, 1),
             widgetTransparency = this[Keys.widgetTransparency] ?: (transparency / 100f),
             reduceMotion = this[Keys.reduceMotion] ?: d.reduceMotion,
             weekStart = this[Keys.weekStart].toEnum(d.weekStart),
@@ -131,6 +133,7 @@ class SettingsRepository @Inject constructor(
         this[Keys.depth3d] = s.depth3d
         this[Keys.transparency] = s.transparency
         this[Keys.checkUpdates] = s.checkUpdates
+        this[Keys.settingsDock] = s.settingsDock
         remove(Keys.legacyGlassTransparency)
         remove(Keys.legacyGlass)
         this[Keys.widgetTransparency] = s.widgetTransparency

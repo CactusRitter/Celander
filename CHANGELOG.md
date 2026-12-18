@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Tableta: los Ajustes se pueden llevar a la izquierda, al centro o a la derecha con las flechas de los lados (deslizando en el espacio libre), igual en todas las apps Ce; se quedan donde los dejes. Viene de CeKit (`Dockable`).
 - El menú (☰) ya no se abre deslizando desde el borde: solo con su botón, igual en todas las apps Ce. Deslizar sí lo cierra.
 
 ## 2.5.3 — 2026-12-18

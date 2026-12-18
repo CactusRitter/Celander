@@ -32,6 +32,8 @@ data class AppSettings(
     override val transparency: Int = 65,
     /** Ask GitHub once or twice a day whether there is a newer Celander. */
     val checkUpdates: Boolean = true,
+    /** Where Settings sits on a wide screen: -1 left, 0 centre, 1 right (CeKit's Dockable, as in every Ce app). */
+    val settingsDock: Int = 0,
     /** The cards of all home screen widgets, set apart from [transparency]. */
     val widgetTransparency: Float = GlassTokens.DEFAULT_TRANSPARENCY,
     val reduceMotion: Boolean = false,
