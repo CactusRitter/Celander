@@ -41,6 +41,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -151,7 +154,6 @@ fun SettingsScreen(
 
     var route by rememberSaveable { mutableStateOf(SettingsRoute.MAIN) }
     val goBack = { SettingsRoute.parent(route)?.let { route = it } ?: onBack() }
-    BackHandler(enabled = route != SettingsRoute.MAIN, onBack = goBack)
 
     val status = notifications.status
     val blocked = status.blocks(task = false) || status.blocks(task = true)
@@ -166,14 +168,11 @@ fun SettingsScreen(
         else -> stringResource(R.string.settings_title)
     }
 
-    // On a wide screen the column moves left, centre or right and stays there (CeKit, as in every Ce app).
-    com.ce.kit.ui.Dockable(current.settingsDock, { v -> viewModel.update { it.copy(settingsDock = v) } }) {
-    SettingsScaffold(
-        title = title,
-        onBack = goBack,
-        snackbar = snackbar,
-        onSnackbarAction = viewModel::onSnackbarAction,
-        onSnackbarTimeout = viewModel::onSnackbarTimeout,
+    // The frame (pill, page transition, scroll, dock on wide screens) is the kit's, the same in every Ce app.
+    com.ce.kit.ui.settings.SettingsShell(
+        route = route, title = title, depth = SettingsRoute::depth, onBack = goBack,
+        dock = current.settingsDock, onDock = { v -> viewModel.update { it.copy(settingsDock = v) } },
+        background = false, // the glass background is drawn once, behind every screen (Navigation)
         modalOpen = confirmDeleteAll || backupController.modalOpen,
         overlay = {
             // The only confirmation dialog in the app: this cannot be undone.
@@ -190,53 +189,39 @@ fun SettingsScreen(
                 destructive = true,
             )
             BackupDialogs(backupController)
+            com.celander.app.ui.GlassSnackbarHost(
+                message = snackbar,
+                onAction = viewModel::onSnackbarAction,
+                onTimeout = viewModel::onSnackbarTimeout,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(12.dp),
+            )
         },
-    ) {
-        item(key = "page") {
-            // Going deeper grows the new screen in from a little smaller; going back does the opposite.
-            AnimatedContent(
-                targetState = route,
-                transitionSpec = {
-                    if (SettingsRoute.depth(targetState) >= SettingsRoute.depth(initialState)) {
-                        (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 0.94f)) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(glassSpring(), targetScale = 1.03f))
-                    } else {
-                        (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 1.04f)) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(glassSpring(), targetScale = 0.94f))
-                    }.using(SizeTransform(clip = false))
+    ) { target ->
+        when (target) {
+            SettingsRoute.MAIN -> MainPage(
+                settings = current,
+                formats = formats,
+                calendarCount = calendars?.size,
+                remindersSummary = when {
+                    blocked -> stringResource(R.string.settings_notifications_off)
+                    status.mayBeLate -> stringResource(if (!status.exactAlarms) R.string.settings_timing_inexact else R.string.settings_timing_restricted)
+                    else -> current.eventReminders.joinToString(", ") { ReminderText.label(resources, it, false, false, formats) }
+                        .ifEmpty { stringResource(R.string.reminder_none) }
                 },
-                label = "settingsPage",
-            ) { target ->
-                Column(
-                    Modifier.widthIn(max = Sizes.maxFormWidth).fillMaxWidth().padding(horizontal = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    when (target) {
-                        SettingsRoute.MAIN -> MainPage(
-                            settings = current,
-                            formats = formats,
-                            calendarCount = calendars?.size,
-                            remindersSummary = when {
-                                blocked -> stringResource(R.string.settings_notifications_off)
-                                status.mayBeLate -> stringResource(if (!status.exactAlarms) R.string.settings_timing_inexact else R.string.settings_timing_restricted)
-                                else -> current.eventReminders.joinToString(", ") { ReminderText.label(resources, it, false, false, formats) }
-                                    .ifEmpty { stringResource(R.string.reminder_none) }
-                            },
-                            onRoute = { route = it },
-                            onOpenAccounts = onOpenAccounts,
-                        )
-                        SettingsRoute.APPEARANCE -> AppearanceRoute(current, viewModel)
-                        SettingsRoute.CALENDAR -> CalendarPage(current, viewModel, formats, calendars, onOpenCalendars)
-                        SettingsRoute.REMINDERS -> RemindersPage(current, viewModel, formats, notifications, blocked)
-                        SettingsRoute.DATA -> DataPage(hasSampleData, viewModel) { confirmDeleteAll = true }
-                        SettingsRoute.BACKUP -> BackupPage(backupController)
-                        SettingsRoute.UPDATES -> com.ce.kit.ui.update.UpdatesPage(current.checkUpdates, { v -> viewModel.update { it.copy(checkUpdates = v) } }, rememberChangelog())
-                        SettingsRoute.DIAGNOSTICS -> com.ce.kit.ui.update.DiagnosticsPage()
-                    }
-                }
-            }
+                onRoute = { route = it },
+                onOpenAccounts = onOpenAccounts,
+            )
+            SettingsRoute.APPEARANCE -> AppearanceRoute(current, viewModel)
+            SettingsRoute.CALENDAR -> CalendarPage(current, viewModel, formats, calendars, onOpenCalendars)
+            SettingsRoute.REMINDERS -> RemindersPage(current, viewModel, formats, notifications, blocked)
+            SettingsRoute.DATA -> DataPage(hasSampleData, viewModel) { confirmDeleteAll = true }
+            SettingsRoute.BACKUP -> BackupPage(backupController)
+            SettingsRoute.UPDATES -> com.ce.kit.ui.update.UpdatesPage(current.checkUpdates, { v -> viewModel.update { it.copy(checkUpdates = v) } }, com.ce.kit.ui.settings.rememberRawText(R.raw.changelog))
+            SettingsRoute.DIAGNOSTICS -> com.ce.kit.ui.update.DiagnosticsPage()
         }
-    }
     }
 }
 
@@ -501,12 +486,6 @@ private fun DataPage(hasSampleData: Boolean?, viewModel: SettingsViewModel, onDe
             onClick = onDeleteAll,
         )
     }
-}
-
-@Composable
-private fun rememberChangelog(): String {
-    val context = LocalContext.current
-    return remember { context.resources.openRawResource(R.raw.changelog).bufferedReader().use { it.readText() } }
 }
 
 /** A glass card for settings rows that have their own padding (the same card as a group of the sub-pages). */
