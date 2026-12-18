@@ -106,10 +106,10 @@ import com.ce.kit.ui.glass.pressScale
 import com.ce.kit.ui.glass.softBounceSpring
 import com.ce.kit.ui.settings.CeAppearanceActions
 import com.ce.kit.ui.theme.Accent
-import com.celander.app.ui.theme.BackupIcon
-import com.celander.app.ui.theme.DownloadIcon
+import com.ce.kit.ui.BackupIcon
+import com.ce.kit.ui.DownloadIcon
 import com.ce.kit.ui.theme.LocalGlass
-import com.celander.app.ui.theme.PaletteIcon
+import com.ce.kit.ui.PaletteIcon
 import com.ce.kit.ui.theme.Skin
 import com.ce.kit.ui.theme.ThemeMode
 import com.ce.kit.ui.theme.ThemeStyle
