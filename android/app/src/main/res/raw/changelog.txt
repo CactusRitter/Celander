@@ -1,3 +1,7 @@
+## 3.1.0
+- Internal: the bottom navigation pill is now the shared sliding pill; same look and same drag.
+- Settings: the main list has the same order in every app (Appearance, Backup, then Accounts, Calendar and Reminders, then Updates and, last, Diagnostics).
+
 ## 3.0.0
 - Celander now shares its base with Cemail, Cenotes and Cehome (CeKit): menus, settings and the backup screen are the common ones. The side menu group titles show in the accent colour, without capitals, as in Cemail.
 - Backup: the dialogs and the ticked boxes now survive rotating the screen.

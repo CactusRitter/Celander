@@ -1,3 +1,7 @@
+## 3.1.0
+- Intern: Die untere Navigations-Pille ist jetzt die gemeinsame Gleit-Pille; gleiches Aussehen, gleiches Ziehen.
+- Einstellungen: Die Hauptliste hat in jeder App dieselbe Reihenfolge (Darstellung, Datensicherung, dann Konten, Kalender und Erinnerungen, zuletzt Updates und Diagnose).
+
 ## 3.0.0
 - Celander teilt jetzt seine Basis mit Cemail, Cenotes und Cehome (CeKit): Menüs, Einstellungen und der Datensicherungsbildschirm sind die gemeinsamen. Die Gruppentitel im Seitenmenü erscheinen in der Akzentfarbe und ohne Großbuchstaben, wie in Cemail.
 - Datensicherung: Die Dialoge und die angekreuzten Felder bleiben beim Drehen des Bildschirms erhalten.

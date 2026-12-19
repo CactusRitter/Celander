@@ -1,3 +1,7 @@
+## 3.1.0
+- Por dentro: la píldora de navegación inferior es ahora la píldora deslizante común; mismo aspecto y mismo arrastre.
+- Ajustes: la lista principal tiene el mismo orden en todas las apps (Apariencia, Copia de seguridad, luego Cuentas, Calendario y Recordatorios, y al final Actualizaciones y Diagnóstico).
+
 ## 3.0.0
 - Celander comparte ahora su base con Cemail, Cenotes y Cehome (CeKit): los menús, los ajustes y la pantalla de copia de seguridad son los comunes. Los títulos de grupo del menú lateral salen en el color de acento y sin mayúsculas, como en Cemail.
 - Copia de seguridad: los diálogos y las casillas marcadas ya sobreviven al girar la pantalla.
