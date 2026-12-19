@@ -8,12 +8,7 @@ Léelo junto a `CLAUDE.md`; inventario de funciones en `docs/FUNCIONES.md`. El t
 - 3.0.0/3.1.0: copia de seguridad desde **CeKit** (submódulo `android/CeKit`), orden común de Ajustes, `SlidingPill` en la píldora inferior, menú ☰ solo con su botón.
 - **Sin publicar** (CHANGELOG): el aviso de actualización decía siempre «Cenotes…»; ahora pone el nombre de la propia app. Publicar solo cuando César o Ce Líder lo digan.
 
-## A confirmar con César (venían del traspaso viejo; no hay constancia de que se cerraran)
-- Pruebas en el S26 con cuentas reales: login Microsoft, series con ocurrencias movidas, cambios hechos en Google Calendar web llegando en ≤60 s, widgets.
-- Push con Microsoft (`mscal`) y renovación a las 24 h; qué 2 calendarios de Google dan 400 en `watch` (quedan en sondeo).
-- Temas Retro 98, Paper y AMOLED, y fondo único con ×1, sin revisar.
-- Verificación final de la lista de privacidad (`Ce/docs/CELANDER-PRIVACIDAD.md`): leer código y manifiesto.
-
+- Pendientes de pruebas: no hay ninguno vigente (César, 2026-12-19: lo antiguo ya está resuelto). El historial anterior está en docs/archivo/.
 ## Decisiones de César que siguen valiendo
 - Publicar por lotes. Yahoo descartado. Conflicto con el servidor: gana lo local.
 - Datos reales de César (evento «Quedada con Gloria»): no tocar; para probar, evento propio que se crea y se borra.
