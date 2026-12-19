@@ -1,3 +1,6 @@
+## 3.1.1
+- The update notice now uses the app's own name instead of "Cenotes".
+
 ## 3.1.0
 - Internal: the bottom navigation pill is now the shared sliding pill; same look and same drag.
 - Settings: the main list has the same order in every app (Appearance, Backup, then Accounts, Calendar and Reminders, then Updates and, last, Diagnostics).

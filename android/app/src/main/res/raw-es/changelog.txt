@@ -1,3 +1,6 @@
+## 3.1.1
+- El aviso de actualización pone el nombre de la propia app en vez de «Cenotes».
+
 ## 3.1.0
 - Por dentro: la píldora de navegación inferior es ahora la píldora deslizante común; mismo aspecto y mismo arrastre.
 - Ajustes: la lista principal tiene el mismo orden en todas las apps (Apariencia, Copia de seguridad, luego Cuentas, Calendario y Recordatorios, y al final Actualizaciones y Diagnóstico).

@@ -1,3 +1,6 @@
+## 3.1.1
+- Der Update-Hinweis nennt jetzt die App selbst statt „Cenotes“.
+
 ## 3.1.0
 - Intern: Die untere Navigations-Pille ist jetzt die gemeinsame Gleit-Pille; gleiches Aussehen, gleiches Ziehen.
 - Einstellungen: Die Hauptliste hat in jeder App dieselbe Reihenfolge (Darstellung, Datensicherung, dann Konten, Kalender und Erinnerungen, zuletzt Updates und Diagnose).
