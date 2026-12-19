@@ -4,6 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 - Por dentro: la píldora de navegación inferior pasa a CeKit (`SlidingPill`); mismo aspecto y mismo arrastre.
+- Ajustes: la lista principal sigue el mismo orden en todas las apps (Apariencia, Copia de seguridad, lo propio de la app, Actualizaciones y, al final, Diagnóstico). Solo cambia el orden, no los textos.
 
 ## 3.0.0 — 2026-12-18
 - Los títulos de grupo del menú lateral se ven como en Cemail: en el color de acento y sin mayúsculas. Por dentro, la fila de restaurar copia sale de CeKit.

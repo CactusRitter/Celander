@@ -1,6 +1,7 @@
 package com.celander.app.settings
 
 import com.ce.kit.ui.settings.SettingsDivider
+import com.ce.kit.ui.settings.orderedSettingsRows
 import com.ce.kit.ui.settings.SettingsChoiceRow
 import com.ce.kit.ui.settings.SettingsSwitchRow
 import com.ce.kit.ui.settings.SettingsRow
@@ -258,21 +259,29 @@ private fun MainPage(
             IconBubble { Icon(icon, null, tint = if (attention) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer) }
         }
     }
-    Section(stringResource(R.string.settings_section_accounts), com.celander.app.account.ui.accountsSummary(), Icons.Outlined.Sync, onClick = onOpenAccounts)
-    Section(
-        stringResource(R.string.settings_section_appearance),
-        stringResource(R.string.settings_design_summary, colorName, NumberFormat.getPercentInstance().format(settings.transparency / 100.0)),
-        PaletteIcon,
-    ) { onRoute(SettingsRoute.APPEARANCE) }
-    Section(stringResource(R.string.settings_section_calendar), calendarSummary, Icons.Outlined.CalendarMonth) { onRoute(SettingsRoute.CALENDAR) }
-    Section(stringResource(R.string.settings_section_reminders), remindersSummary, Icons.Outlined.Notifications) { onRoute(SettingsRoute.REMINDERS) }
-    // Sample data and "delete all data" are for testing only: debug builds, never the released app.
-    if (BuildConfig.DEBUG) {
-        Section(stringResource(R.string.settings_section_data), stringResource(R.string.settings_data_summary), Icons.Outlined.Storage) { onRoute(SettingsRoute.DATA) }
-    }
-    Section(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupIcon) { onRoute(SettingsRoute.BACKUP) }
-    Section(stringResource(R.string.settings_section_updates), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), DownloadIcon) { onRoute(SettingsRoute.UPDATES) }
-    Section(stringResource(R.string.settings_section_diagnostics), stringResource(R.string.settings_row_diagnostics_body), Icons.Outlined.BugReport) { onRoute(SettingsRoute.DIAGNOSTICS) }
+    // Same order as every app (kit orderedSettingsRows): Appearance, Backup, own rows, Updates, Diagnostics.
+    val rows = orderedSettingsRows<@Composable () -> Unit>(
+        appearance = {
+            Section(
+                stringResource(R.string.settings_section_appearance),
+                stringResource(R.string.settings_design_summary, colorName, NumberFormat.getPercentInstance().format(settings.transparency / 100.0)),
+                PaletteIcon,
+            ) { onRoute(SettingsRoute.APPEARANCE) }
+        },
+        backup = { Section(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupIcon) { onRoute(SettingsRoute.BACKUP) } },
+        own = buildList {
+            add { Section(stringResource(R.string.settings_section_accounts), com.celander.app.account.ui.accountsSummary(), Icons.Outlined.Sync, onClick = onOpenAccounts) }
+            add { Section(stringResource(R.string.settings_section_calendar), calendarSummary, Icons.Outlined.CalendarMonth) { onRoute(SettingsRoute.CALENDAR) } }
+            add { Section(stringResource(R.string.settings_section_reminders), remindersSummary, Icons.Outlined.Notifications) { onRoute(SettingsRoute.REMINDERS) } }
+            // Sample data and "delete all data" are for testing only: debug builds, never the released app.
+            if (BuildConfig.DEBUG) {
+                add { Section(stringResource(R.string.settings_section_data), stringResource(R.string.settings_data_summary), Icons.Outlined.Storage) { onRoute(SettingsRoute.DATA) } }
+            }
+        },
+        updates = { Section(stringResource(R.string.settings_section_updates), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), DownloadIcon) { onRoute(SettingsRoute.UPDATES) } },
+        diagnostics = { Section(stringResource(R.string.settings_section_diagnostics), stringResource(R.string.settings_row_diagnostics_body), Icons.Outlined.BugReport) { onRoute(SettingsRoute.DIAGNOSTICS) } },
+    )
+    rows.forEach { it() }
 }
 
 // --- Appearance ---
