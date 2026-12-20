@@ -1,5 +1,6 @@
 package com.celander.app.core.googletasks
 
+import com.celander.app.core.database.storedNote
 import com.celander.app.core.model.Task
 import java.time.Instant
 import java.time.LocalDate
@@ -39,7 +40,7 @@ object GoogleTaskMapper {
 
     fun fields(task: Task): TaskFields = TaskFields(
         title = task.title,
-        note = task.note,
+        note = task.storedNote,
         dueDay = task.dueDate,
         done = task.done,
         completedAt = if (task.done) task.completedAt else null,

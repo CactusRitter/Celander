@@ -35,10 +35,8 @@ class TaskRepository @Inject constructor(
 
     suspend fun update(task: Task) = dao.update(task.copy(updatedAt = time.now().toEpochMilli()).toEntity())
 
-    suspend fun setDone(id: Long, done: Boolean) {
-        val now = time.now().toEpochMilli()
-        dao.setDone(id, done, if (done) now else null, now)
-    }
+    /** Completes or reopens a task; a repeating one makes, or takes back, the next (see [TaskCompletion]). */
+    suspend fun setDone(id: Long, done: Boolean) = TaskCompletion.setDone(db, time, id, done)
 
     /**
      * Deletes a task. A task in a Google list keeps its link as a tombstone; its undo window starts

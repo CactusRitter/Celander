@@ -187,6 +187,8 @@ data class Task(
     val note: String = "",
     val dueDate: LocalDate? = null,
     val dueTime: LocalTime? = null,
+    /** Repetition; completing the task makes the next one. Travels in the note (see TaskLine). */
+    val rrule: String? = null,
     val reminders: List<Int> = emptyList(),
     val done: Boolean = false,
     val completedAt: Long? = null,
@@ -194,6 +196,8 @@ data class Task(
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
 ) {
+    val isRecurring: Boolean get() = rrule != null
+
     /** Reminders of tasks without a time are anchored at this time on the due date. */
     val reminderAnchor: LocalTime get() = dueTime ?: DEFAULT_TASK_ANCHOR
 

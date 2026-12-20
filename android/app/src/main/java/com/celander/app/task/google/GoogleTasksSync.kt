@@ -11,6 +11,7 @@ import com.celander.app.core.googletasks.GTask
 import com.celander.app.core.googletasks.GTaskList
 import com.celander.app.core.googletasks.GoogleTaskMapper
 import com.celander.app.core.googletasks.TaskFields
+import com.celander.app.core.googletasks.TaskLine
 import com.celander.app.core.googletasks.TaskMerge
 import com.celander.app.core.model.CalendarSource
 import com.celander.app.core.time.TimeSource
@@ -291,6 +292,14 @@ class GoogleTasksSync @Inject constructor(
         if (inFlight != null) {
             dao.upsertLink(inFlight.copy(remoteId = item.id, etag = item.etag, remoteUpdated = remoteUpdated, insertStartedAt = null).withBase(fields))
             return
+        }
+        // The next one of a repeating task completed on two devices: both made the same, one is enough.
+        if (!fields.done && TaskLine.split(fields.note).second != null) {
+            val twin = taskDao.getForCalendar(list.calendarId).firstOrNull { it.fields() == fields && dao.link(it.id) == null }
+            if (twin != null) {
+                dao.upsertLink(newLink(twin.id, list.account, list.remoteId).copy(remoteId = item.id, etag = item.etag, remoteUpdated = remoteUpdated).withBase(fields))
+                return
+            }
         }
         val now = now()
         if (item.hidden && fields.done && (fields.completedAt ?: 0) < now - OLD_COMPLETED) return

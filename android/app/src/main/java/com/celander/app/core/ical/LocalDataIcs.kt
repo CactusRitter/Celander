@@ -50,7 +50,8 @@ class LocalDataIcs @Inject constructor(
                 todos += ICalTodo(
                     uid = "task-${task.id}-${task.createdAt}@celander",
                     summary = model.title,
-                    description = model.note,
+                    // As stored: the line of a repeating task is its repetition.
+                    description = task.note,
                     due = model.dueDate,
                     dueTime = model.dueTime,
                     completed = model.done,

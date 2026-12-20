@@ -191,17 +191,25 @@ fun TaskRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (due.isNotEmpty() || overdue) {
-                Text(
-                    when {
-                        !overdue -> due
-                        due.isEmpty() -> stringResource(R.string.task_overdue)
-                        else -> stringResource(R.string.task_overdue_with_date, due)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (overdue) colors.error else colors.onSurfaceVariant,
-                    maxLines = 1,
-                )
+            if (due.isNotEmpty() || overdue || task.isRecurring) {
+                val dueColor = if (overdue) colors.error else colors.onSurfaceVariant
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (due.isNotEmpty() || overdue) {
+                        Text(
+                            when {
+                                !overdue -> due
+                                due.isEmpty() -> stringResource(R.string.task_overdue)
+                                else -> stringResource(R.string.task_overdue_with_date, due)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = dueColor,
+                            maxLines = 1,
+                        )
+                    }
+                    if (task.isRecurring) {
+                        Icon(Icons.Outlined.Repeat, null, tint = dueColor, modifier = Modifier.width(Sizes.iconSmall - 3.dp))
+                    }
+                }
             }
         }
     }

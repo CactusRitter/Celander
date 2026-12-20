@@ -9,6 +9,7 @@ import com.celander.app.R
 import com.celander.app.calendar.EditorRequest
 import com.celander.app.calendar.data.CalendarsRepository
 import com.celander.app.core.model.CalendarInfo
+import com.celander.app.core.googletasks.TaskLine
 import com.celander.app.core.model.CalendarSource
 import com.celander.app.core.model.EntryKind
 import com.celander.app.core.model.Event
@@ -20,6 +21,7 @@ import com.celander.app.core.recurrence.OccurrenceCalculator
 import com.celander.app.core.recurrence.RRule
 import com.celander.app.core.recurrence.SeriesEdits
 import com.celander.app.core.recurrence.SeriesScope
+import com.celander.app.core.recurrence.TaskRepeat
 import com.celander.app.core.time.CalendarMath
 import com.celander.app.core.time.TimeSource
 import com.celander.app.core.ui.SnackbarManager
@@ -122,6 +124,9 @@ data class EditorDraft(
 
     val repeat: RepeatSpec get() = RepeatRules.fromRRule(rrule, startDate, eventZone)
 
+    /** Tasks end their repetition on a day, like all-day events, whatever their time. */
+    val repeatsByDay: Boolean get() = allDay || kind == EntryKind.TASK
+
     /** Wall-clock fields are read in [deviceZone]; the event keeps its own zone for recurrences. */
     fun timing(deviceZone: ZoneId): EventTiming {
         if (allDay) return EventTiming.AllDay(startDate, maxOf(endDate, startDate))
@@ -148,7 +153,8 @@ data class EditorUiState(
         get() = draft?.kind == EntryKind.TASK && calendars.firstOrNull { it.id == draft.calendarId }?.source == CalendarSource.GOOGLE_TASKS
 
     val titleTooLong: Boolean get() = googleTask && draft!!.title.trim().length > GOOGLE_TITLE_MAX
-    val noteTooLong: Boolean get() = googleTask && draft!!.note.trim().length > GOOGLE_NOTE_MAX
+    val noteTooLong: Boolean
+        get() = googleTask && draft!!.note.trim().length > GOOGLE_NOTE_MAX - if (draft.rrule != null) TaskLine.MAX_LENGTH else 0
 
     companion object {
         /** Google Tasks' limits for title and notes. */
@@ -430,6 +436,7 @@ class EditorViewModel @Inject constructor(
             endDay = date.toEpochDay(),
             endMinute = timeOfDay.hour * 60 + timeOfDay.minute,
             timeZone = time.zone().id,
+            rrule = task.rrule,
             reminders = task.reminders,
             hasDueDate = task.dueDate != null,
             hasDueTime = task.dueTime != null,
@@ -465,8 +472,9 @@ class EditorViewModel @Inject constructor(
             val target = list.firstOrNull { it.id == targetId }
             update { d ->
                 if (!d.isNew) return@update d.copy(kind = kind, calendarId = targetId).withEndAfterStart(s.defaultDurationMinutes)
-                d.copy(
-                    kind = kind,
+                val switched = d.copy(kind = kind)
+                switched.copy(
+                    rrule = if (d.repeat.end == RepeatEnd.UNTIL) RepeatRules.toRRule(d.repeat, d.startDate, switched.repeatsByDay, d.eventZone) else d.rrule,
                     calendarId = targetId,
                     reminders = NewEntryReminders.forEntry(target, s.reminderDefaults, kind, d.allDay),
                     remindersFromDefaults = true,
@@ -533,7 +541,7 @@ class EditorViewModel @Inject constructor(
     }
 
     fun setRepeat(spec: RepeatSpec) = update { d ->
-        val rrule = RepeatRules.toRRule(spec, d.startDate, d.allDay, d.eventZone)
+        val rrule = RepeatRules.toRRule(spec, d.startDate, d.repeatsByDay, d.eventZone)
         d.copy(rrule = rrule, repeatEdited = d.repeatEdited || rrule != d.rrule)
     }
 
@@ -543,29 +551,33 @@ class EditorViewModel @Inject constructor(
             val duration = Duration.between(d.start, d.end)
             val start = date.atTime(time)
             val end = start.plus(duration)
-            // "Every 4th Friday" and end dates are tied to the start; plain rules follow it by themselves.
-            // A weekly rule on just the start's weekday moves to the new weekday with it.
-            val repeat = d.repeat
-            val followed = if (repeat.kind == RepeatKind.WEEKLY && repeat.weekdays == setOf(d.startDate.dayOfWeek)) {
-                repeat.copy(weekdays = setOf(start.dayOfWeek))
-            } else {
-                repeat
-            }
-            val rrule = if (repeat.kind == RepeatKind.MONTHLY_WEEKDAY || repeat.end == RepeatEnd.UNTIL || followed != repeat) {
-                RepeatRules.toRRule(followed, start.toLocalDate(), d.allDay, d.eventZone)
-            } else {
-                d.rrule
-            }
             d.copy(
                 startDay = start.toLocalDate().toEpochDay(),
                 startMinute = start.hour * 60 + start.minute,
                 endDay = end.toLocalDate().toEpochDay(),
                 endMinute = end.hour * 60 + end.minute,
-                rrule = rrule,
+                rrule = d.rruleFrom(start.toLocalDate()),
                 startOffsetSeconds = d.startOffsetSeconds.takeIf { start == d.start },
             )
         }
         flags.value = flags.value.copy(endAdjusted = false)
+    }
+
+    /**
+     * The rule once the start moves to [start]. "Every 4th Friday" and end dates are tied to the start;
+     * plain rules follow it by themselves. A weekly rule on just the start's weekday moves with it.
+     */
+    private fun EditorDraft.rruleFrom(start: LocalDate): String? {
+        val followed = if (repeat.kind == RepeatKind.WEEKLY && repeat.weekdays == setOf(startDate.dayOfWeek)) {
+            repeat.copy(weekdays = setOf(start.dayOfWeek))
+        } else {
+            repeat
+        }
+        return if (repeat.kind == RepeatKind.MONTHLY_WEEKDAY || repeat.end == RepeatEnd.UNTIL || followed != repeat) {
+            RepeatRules.toRRule(followed, start, repeatsByDay, eventZone)
+        } else {
+            rrule
+        }
     }
 
     /** An end before the start is corrected automatically (start + default duration) with a hint. */
@@ -610,7 +622,7 @@ class EditorViewModel @Inject constructor(
     fun setHasDueTime(value: Boolean) = update { it.copy(hasDueTime = value) }
 
     fun setDue(date: LocalDate, time: LocalTime) = update {
-        it.copy(startDay = date.toEpochDay(), endDay = date.toEpochDay(), startMinute = time.hour * 60 + time.minute, endMinute = time.hour * 60 + time.minute)
+        it.copy(rrule = it.rruleFrom(date), startDay = date.toEpochDay(), endDay = date.toEpochDay(), startMinute = time.hour * 60 + time.minute, endMinute = time.hour * 60 + time.minute)
     }
 
     /** Reminders set by hand no longer follow the calendar's defaults. */
@@ -781,7 +793,8 @@ class EditorViewModel @Inject constructor(
             calendarId = calendarId,
             title = d.title.trim(),
             note = d.note.trim(),
-            dueDate = d.startDate.takeIf { d.hasDueDate },
+            dueDate = d.startDate.takeIf { d.hasDueDate }?.let { day -> d.rrule?.let { TaskRepeat.start(it, day) } ?: day },
+            rrule = d.rrule.takeIf { d.hasDueDate },
             dueTime = d.startTime.takeIf { d.hasDueDate && d.hasDueTime },
             reminders = if (d.hasDueDate) d.reminders else emptyList(),
             done = existing?.done ?: false,
@@ -797,13 +810,15 @@ class EditorViewModel @Inject constructor(
     /** Like for events: only what was edited replaces the task as it is now (e.g. after a Google sync). */
     private fun editedOnto(existing: Task, edited: Task, d: EditorDraft, i: EditorDraft?): Task {
         if (i == null) return edited
-        val dueEdited = d.hasDueDate != i.hasDueDate || d.hasDueTime != i.hasDueTime || d.startDay != i.startDay || d.startMinute != i.startMinute
+        val repeatEdited = d.rrule != i.rrule || d.hasDueDate != i.hasDueDate
+        val dueEdited = repeatEdited || d.hasDueTime != i.hasDueTime || d.startDay != i.startDay || d.startMinute != i.startMinute
         return existing.copy(
             calendarId = if (d.calendarId != i.calendarId) edited.calendarId else existing.calendarId,
             title = if (d.title != i.title) edited.title else existing.title,
             note = if (d.note != i.note) edited.note else existing.note,
             dueDate = if (dueEdited) edited.dueDate else existing.dueDate,
             dueTime = if (dueEdited) edited.dueTime else existing.dueTime,
+            rrule = if (repeatEdited) edited.rrule else existing.rrule,
             reminders = if (dueEdited || d.reminders != i.reminders) edited.reminders else existing.reminders,
         )
     }

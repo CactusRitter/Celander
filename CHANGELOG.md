@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Tareas que se repiten: cada día, semana (con días), mes o año, con intervalo y final. Al marcar una como hecha aparece la siguiente; al deshacer, se quita. La repetición, la hora y los avisos de esas tareas viajan a los demás dispositivos en una línea al final de la nota en Google Tasks, que Celander no enseña.
 
 ## 3.2.1 — 2026-12-20
 - Ajustes: «Copia de seguridad» pasa al final, justo antes de «Diagnóstico».

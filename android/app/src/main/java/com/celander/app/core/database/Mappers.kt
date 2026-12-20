@@ -1,5 +1,6 @@
 package com.celander.app.core.database
 
+import com.celander.app.core.googletasks.TaskLine
 import com.celander.app.core.model.CalendarInfo
 import com.celander.app.core.model.CalendarSource
 import com.celander.app.core.model.Event
@@ -111,26 +112,34 @@ fun EventException.toEntity(): EventExceptionEntity {
     )
 }
 
-fun TaskEntity.toModel(): Task = Task(
-    id = id,
-    calendarId = calendarId,
-    title = title,
-    note = note,
-    dueDate = dueDay?.let(LocalDate::ofEpochDay),
-    dueTime = dueMinute?.let { LocalTime.of(it / 60, it % 60) },
-    reminders = reminders,
-    done = done,
-    completedAt = completedAt,
-    isSample = isSample,
-    createdAt = createdAt,
-    updatedAt = updatedAt,
-)
+/** The line of a repeating task is the truth about its time and reminders: it may have come from another device. */
+fun TaskEntity.toModel(): Task {
+    val (text, line) = TaskLine.split(note)
+    return Task(
+        id = id,
+        calendarId = calendarId,
+        title = title,
+        note = text,
+        dueDate = dueDay?.let(LocalDate::ofEpochDay),
+        dueTime = if (line != null) line.time?.takeIf { dueDay != null } else dueMinute?.let { LocalTime.of(it / 60, it % 60) },
+        rrule = line?.rrule,
+        reminders = line?.reminders ?: reminders,
+        done = done,
+        completedAt = completedAt,
+        isSample = isSample,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+    )
+}
+
+/** The note with the line that carries the repetition, as it is stored here and at Google. */
+val Task.storedNote: String get() = TaskLine.join(note, rrule?.let { TaskLine(it, dueTime, reminders) })
 
 fun Task.toEntity(): TaskEntity = TaskEntity(
     id = id,
     calendarId = calendarId,
     title = title,
-    note = note,
+    note = storedNote,
     dueDay = dueDate?.toEpochDay(),
     dueMinute = dueTime?.let { it.hour * 60 + it.minute },
     reminders = reminders,

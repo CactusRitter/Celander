@@ -86,6 +86,7 @@ import com.celander.app.calendar.components.DateGridPicker
 import com.celander.app.calendar.components.TimeWheelPicker
 import com.celander.app.core.model.CalendarInfo
 import com.celander.app.core.model.EntryKind
+import com.celander.app.core.model.EventTiming
 import com.celander.app.core.ui.Formats
 import com.ce.kit.ui.AccentButton
 import com.celander.app.ui.CalendarColor
@@ -672,6 +673,21 @@ private fun TaskFields(
                     TimeWheelPicker(draft.startTime, formats, onPick = { viewModel.setDue(draft.startDate, it) })
                 }
                 HairlineDivider()
+                val rrule = draft.rrule
+                RepeatSection(
+                    spec = draft.repeat,
+                    summary = if (rrule == null) {
+                        stringResource(R.string.repeat_none)
+                    } else {
+                        RecurrenceText.describe(LocalResources.current, rrule, EventTiming.AllDay(draft.startDate, draft.startDate), formats, draft.eventZone)
+                    },
+                    start = draft.startDate,
+                    today = today,
+                    firstDay = firstDay,
+                    formats = formats,
+                    onChange = viewModel::setRepeat,
+                )
+                HairlineDivider()
                 RemindersSection(
                     reminders = draft.reminders,
                     allDay = false,
@@ -679,7 +695,7 @@ private fun TaskFields(
                     formats = formats,
                     onChange = viewModel::setReminders,
                     warning = { if (draft.reminders.isNotEmpty()) ReminderWarning(notifications, task = true) },
-                    note = if (state.googleTask) stringResource(R.string.editor_google_task_local_only) else null,
+                    note = if (state.googleTask && rrule == null) stringResource(R.string.editor_google_task_local_only) else null,
                 )
             }
         }

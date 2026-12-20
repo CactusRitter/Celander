@@ -22,6 +22,7 @@ import com.celander.app.core.time.TimeSource
 import com.celander.app.core.ui.Formats
 import com.celander.app.event.zone
 import com.celander.app.settings.SettingsRepository
+import com.celander.app.task.TaskCompletion
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.Instant
@@ -110,8 +111,7 @@ class ReminderScheduler @Inject constructor(
 
     suspend fun completeTask(reminder: DueReminder) {
         notifier.cancel(reminder.key)
-        val now = time.now().toEpochMilli()
-        taskDao.setDone(reminder.refId, true, now, now)
+        TaskCompletion.setDone(db, time, reminder.refId, done = true)
     }
 
     /**

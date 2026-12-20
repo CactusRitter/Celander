@@ -96,7 +96,9 @@ class SearchRepository @Inject constructor(
         val exceptions = events.filter { it.isRecurring }.associate { event ->
             event.id to exceptionDao.getForEvent(event.id).map { it.toModel(event.zone) }
         }
-        val tasks = taskDao.search(match).map { it.toModel() }.filter { allowed(it.calendarId) }
+        // The index also has the line of a repeating task, which nobody sees and so nobody searches.
+        val tasks = taskDao.search(match).map { it.toModel() }
+            .filter { allowed(it.calendarId) && (!it.isRecurring || query?.matches(it.title, it.note) == true) }
         val zone = time.zone()
         val now = time.now()
         val today = now.atZone(zone).toLocalDate()
