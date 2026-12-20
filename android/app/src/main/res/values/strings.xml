@@ -556,7 +556,7 @@
     <string name="settings_section_diagnostics">Diagnostics</string>
     <string name="settings_row_diagnostics_body">Activity log and last error</string>
     <string name="backup">Backup</string>
-    <string name="backup_summary">Save your settings, calendars, events and tasks in one .zip file to move them to another device. Accounts are not included: sign in again there</string>
+    <string name="backup_summary">Settings and data in one .zip file</string>
     <string name="backup_file_settings">Celander-backup-%1$s.zip</string>
     <string name="backup_exported_settings">Backup saved.</string>
     <string name="backup_imported_settings">Settings restored.</string>
@@ -589,7 +589,7 @@
     <string name="accounts_add_title">Add an account</string>
     <string name="accounts_add_google_body">Google accounts and Google Calendar</string>
     <string name="accounts_add_microsoft_body">Outlook, Hotmail and Microsoft 365</string>
-    <string name="accounts_add_subscription_body">Follow a calendar from its web address (read-only)</string>
+    <string name="accounts_add_subscription_body">From its web address (read-only)</string>
     <string name="accounts_subscription_title">Subscribe to a calendar</string>
     <string name="accounts_subscription_body">Paste the link of a calendar published as an .ics file. It is read only and is refreshed from time to time.</string>
     <string name="accounts_subscription_url">Link (https:// or webcal://)</string>

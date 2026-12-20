@@ -59,10 +59,8 @@ import com.celander.app.ui.Sizes
 import com.ce.kit.ui.elastic
 import com.ce.kit.ui.glass.GlassKind
 import com.ce.kit.ui.glass.GlassLayers
-import com.ce.kit.ui.glass.GlassPill
 import com.ce.kit.ui.glass.GlassSwitch
 import com.ce.kit.ui.glass.LocalHazeState
-import com.ce.kit.ui.glass.PillIcon
 import com.ce.kit.ui.glass.TopScrim
 import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.glass.onBackdrop
@@ -112,26 +110,20 @@ fun SettingsScaffold(
                 hazeState = hazeState,
                 visible = listState.canScrollBackward,
             )
-            GlassPill(
-                Modifier
+            // No bar, as in every Ce app: the back button where every screen has its button, the title in the middle.
+            com.ce.kit.ui.CeHeader(
+                modifier = Modifier
                     .align(Alignment.TopCenter)
                     .then(hiddenWhileModal)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                    // In wide windows the pill lines up with the centred column of cards.
+                    // In wide windows it lines up with the centred column of cards.
                     .widthIn(max = Sizes.maxFormWidth)
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            ) {
-                PillIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), onBack)
-                Text(
-                    title,
-                    Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = onBackdrop(MaterialTheme.colorScheme.onSurface),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+                    .padding(horizontal = 16.dp),
+                start = { com.ce.kit.ui.glass.GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), onBack) },
+                title = {
+                    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = onBackdrop(MaterialTheme.colorScheme.onSurface), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
+            )
             GlassSnackbarHost(
                 message = snackbar,
                 onAction = onSnackbarAction,
