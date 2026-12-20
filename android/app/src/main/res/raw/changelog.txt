@@ -1,3 +1,8 @@
+## 3.2.1
+- Month: the card of the selected day opens and closes smoothly.
+- The messages at the bottom are smaller and no longer cover the buttons.
+- Settings: “Backup” is now at the end, just before “Diagnostics”, and the first card no longer looks cut off at the top.
+
 ## 3.2.0
 - Smooth animations where things used to appear at once: all-day events, the week strip, switching accounts and windows.
 - Search and the top bar have the same shape and height as in the other apps.

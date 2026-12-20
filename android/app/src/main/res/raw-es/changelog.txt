@@ -1,3 +1,8 @@
+## 3.2.1
+- Mes: la tarjeta del día seleccionado se abre y se cierra con fluidez.
+- Los avisos de abajo son más pequeños y ya no tapan los botones.
+- Ajustes: «Copia de seguridad» está ahora al final, justo antes de «Diagnóstico», y la primera tarjeta ya no se ve cortada por arriba.
+
 ## 3.2.0
 - Animaciones donde las cosas aparecían de golpe: los eventos de todo el día, la franja de la semana, el cambio de cuentas y las ventanas.
 - La búsqueda y la barra de arriba tienen la misma forma y altura que en las demás apps.
