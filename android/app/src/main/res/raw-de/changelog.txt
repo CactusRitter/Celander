@@ -1,3 +1,8 @@
+## 3.2.0
+- Flüssige Animationen, wo vorher alles auf einmal erschien: ganztägige Termine, der Wochenstreifen, Kontowechsel und Fenster.
+- Suche und obere Leiste haben dieselbe Form und Höhe wie in den anderen Apps.
+- Gleiches Aussehen in allen Apps: kleinere runde Knöpfe auf jedem Bildschirm an derselben Stelle und gleich hohe Zeilen in den Einstellungen.
+
 ## 3.1.1
 - Der Update-Hinweis nennt jetzt die App selbst statt „Cenotes“.
 

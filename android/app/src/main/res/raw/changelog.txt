@@ -1,3 +1,8 @@
+## 3.2.0
+- Smooth animations where things used to appear at once: all-day events, the week strip, switching accounts and windows.
+- Search and the top bar have the same shape and height as in the other apps.
+- Same look in every app: smaller round buttons in the same place on every screen, and Settings with even rows.
+
 ## 3.1.1
 - The update notice now uses the app's own name instead of "Cenotes".
 

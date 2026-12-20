@@ -1,3 +1,8 @@
+## 3.2.0
+- Animaciones donde las cosas aparecían de golpe: los eventos de todo el día, la franja de la semana, el cambio de cuentas y las ventanas.
+- La búsqueda y la barra de arriba tienen la misma forma y altura que en las demás apps.
+- El mismo aspecto en todas las apps: botones redondos más pequeños y en el mismo sitio en cada pantalla, y Ajustes con las filas iguales.
+
 ## 3.1.1
 - El aviso de actualización pone el nombre de la propia app en vez de «Cenotes».
 
