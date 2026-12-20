@@ -120,9 +120,7 @@ fun SettingsScaffold(
                     .widthIn(max = Sizes.maxFormWidth)
                     .padding(horizontal = 16.dp),
                 start = { com.ce.kit.ui.glass.GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), onBack) },
-                title = {
-                    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = onBackdrop(MaterialTheme.colorScheme.onSurface), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                },
+                title = { com.ce.kit.ui.CeHeaderTitle(title, shrinkToFit = true) },
             )
             GlassSnackbarHost(
                 message = snackbar,
