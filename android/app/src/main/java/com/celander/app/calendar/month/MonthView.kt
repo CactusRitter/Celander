@@ -1,5 +1,6 @@
 package com.celander.app.calendar.month
 
+import androidx.compose.ui.layout.layout
 import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.background
 import com.ce.kit.ui.glass.GlassKind
@@ -188,6 +189,9 @@ fun MonthView(
         derivedStateOf { swipe.dragging || openFraction * swipe.progress > MIN_PANEL_FRACTION }
     }
 
+    // Still at rest: while the list opens or closes, the months beside this one (out of sight) keep their last size.
+    val resting = remember(swipe) { derivedStateOf { swipe.progress == 0f || swipe.progress == 1f } }
+
     val grid: @Composable (Modifier) -> Unit = { gridModifier ->
         LimitedFontScale {
             Column(gridModifier) {
@@ -199,7 +203,16 @@ fun MonthView(
                 ) { index ->
                     val pageMonth = YearMonth.of((index / 12).toInt(), (index % 12).toInt() + 1)
                     val pageStart = CalendarMath.monthGridStart(pageMonth, firstDay)
-                    MonthPage(
+                    val hidden = pageMonth != month
+                    val frozen = remember { arrayOfNulls<Constraints>(1) }
+                    Box(
+                        Modifier.layout { measurable, constraints ->
+                            val size = frozen[0]?.takeIf { hidden && !resting.value } ?: constraints
+                            frozen[0] = size
+                            val placeable = measurable.measure(size)
+                            layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
+                        },
+                    ) { MonthPage(
                         month = pageMonth,
                         window = windowFor(pageStart, pageStart.plusDays(CalendarMath.GRID_DAYS.toLong())),
                         selectedDate = selectedDate.takeIf { panelOpen },
@@ -211,7 +224,7 @@ fun MonthView(
                         formats = formats,
                         onDayTap = onDayTap,
                         onDayLongPress = onDayLongPress,
-                    )
+                    ) }
                 }
             }
         }
@@ -245,6 +258,7 @@ fun MonthView(
         PanelSplit(
             vertical = false,
             panelShown = panelShown,
+            openSize = { total -> minOf(total * openFraction, maxPanelWidth.toPx()).roundToInt() },
             panelSize = { total -> (minOf(total * openFraction, maxPanelWidth.toPx()) * swipe.progress).roundToInt() },
             gap = { if (panelShown) 12.dp.roundToPx() else 0 },
             grid = { grid(Modifier) },
@@ -258,6 +272,7 @@ fun MonthView(
         PanelSplit(
             vertical = true,
             panelShown = panelShown,
+            openSize = { total -> (total * openFraction).roundToInt() },
             panelSize = { total -> (total * (openFraction * swipe.progress).coerceAtMost(openFraction * MAX_STRETCH)).roundToInt() },
             gap = { (12.dp.toPx() * swipe.progress.coerceIn(0f, 1f)).roundToInt() },
             grid = { grid(Modifier) },
@@ -280,12 +295,14 @@ fun MonthView(
 
 /**
  * The grid and the day list, stacked ([vertical]) or side by side. [panelSize] and [gap] are read
- * while measuring, so the list can follow the finger every frame without composing anything.
+ * while measuring, so the list can follow the finger every frame without composing anything. The list is
+ * measured once, at its [openSize], and slides in from the edge: what is inside does not change on the way.
  */
 @Composable
 private fun PanelSplit(
     vertical: Boolean,
     panelShown: Boolean,
+    openSize: Density.(total: Int) -> Int,
     panelSize: Density.(total: Int) -> Int,
     gap: Density.() -> Int,
     grid: @Composable () -> Unit,
@@ -299,8 +316,10 @@ private fun PanelSplit(
         val panelPx = if (panelShown) panelSize(total).coerceIn(0, total) else 0
         val gapPx = gap().coerceIn(0, total - panelPx)
         val gridPx = total - panelPx - gapPx
+        // Only a pull past open (the rubber band) makes the list itself larger.
+        val listPx = maxOf(panelPx, openSize(total).coerceIn(0, total))
         val gridPlaceable = gridMeasurables.firstOrNull()?.measure(if (vertical) Constraints.fixed(width, gridPx) else Constraints.fixed(gridPx, height))
-        val panelPlaceable = panelMeasurables.firstOrNull()?.measure(if (vertical) Constraints.fixed(width, panelPx) else Constraints.fixed(panelPx, height))
+        val panelPlaceable = panelMeasurables.firstOrNull()?.measure(if (vertical) Constraints.fixed(width, listPx) else Constraints.fixed(listPx, height))
         layout(width, height) {
             gridPlaceable?.place(0, 0)
             if (vertical) panelPlaceable?.place(0, gridPx + gapPx) else panelPlaceable?.place(gridPx + gapPx, 0)
@@ -354,7 +373,8 @@ private fun MonthPage(
                 month = month,
                 layout = layout,
                 window = window,
-                selectedDate = selectedDate,
+                // Only the week it is in: the others have nothing to compose again.
+                selectedDate = selectedDate?.takeIf { it >= weekStart && it < weekStart.plusDays(7) },
                 today = today,
                 firstDay = firstDay,
                 showWeekNumbers = showWeekNumbers,
@@ -529,23 +549,25 @@ private fun SegmentOverlay(layout: WeekLayout) {
         if (long != longMoreLabels) longMoreLabels = long
 
         val segments = layout.segments
-        val itemHeight = geometry.itemHeight.roundToInt().coerceAtLeast(1)
+        // Titles are always measured as tall as a chip and centred on their entry, so a row that grows lays out no text again.
+        val labelHeight = ChipHeight.roundToPx()
+        val labelShift = (geometry.itemHeight - labelHeight) / 2
         val placeables = measurables.mapIndexed { index, measurable ->
             if (index < segments.size) {
                 val segment = segments[index]
                 if (segment.lane >= geometry.lanes) return@mapIndexed null
-                measurable.measure(Constraints.fixed(geometry.width(segment).toInt().coerceAtLeast(1), itemHeight))
+                measurable.measure(Constraints.fixed(geometry.width(segment).toInt().coerceAtLeast(1), labelHeight))
             } else {
                 measurable.measure(Constraints.fixed((geometry.column - geometry.inset * 2).toInt().coerceAtLeast(1), ChipHeight.roundToPx()))
             }
         }
         layout(constraints.maxWidth, constraints.maxHeight) {
             placeables.forEachIndexed { index, placeable ->
-                if (placeable == null) return@forEachIndexed
+                if (placeable == null || geometry.reveal == 0f) return@forEachIndexed
                 // Titles, rings and "+N" fade in with the chips; the alpha is set right here, in the same pass.
                 if (index < segments.size) {
                     val segment = segments[index]
-                    placeable.placeRelativeWithLayer(geometry.left(segment).toInt(), geometry.top(segment).toInt()) { alpha = geometry.reveal }
+                    placeable.placeRelativeWithLayer(geometry.left(segment).toInt(), (geometry.top(segment) + labelShift).roundToInt()) { alpha = geometry.reveal }
                 } else {
                     // Labels composed for the previous lane count wait for the next frame.
                     val col = moreColumns.getOrNull(index - segments.size) ?: return@forEachIndexed
