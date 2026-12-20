@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Las tareas de Google pasan antes de un dispositivo a otro: se miran cada minuto con la app abierta (antes, al volver a ella si habían pasado 5 minutos) y cada 15 minutos con ella cerrada (antes, cada hora). Los cambios y borrados salen a los pocos segundos, o en cuanto se sale de la app.
 
 ## 3.3.0 — 2026-12-20
 - Tareas que se repiten: cada día, semana (con días), mes o año, con intervalo y final. Al marcar una como hecha aparece la siguiente; al deshacer, se quita. La repetición, la hora y los avisos de esas tareas viajan a los demás dispositivos en una línea al final de la nota en Google Tasks, que Celander no enseña.

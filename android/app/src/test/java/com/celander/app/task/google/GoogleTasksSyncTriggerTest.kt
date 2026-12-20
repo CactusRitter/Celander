@@ -102,15 +102,32 @@ class GoogleTasksSyncTriggerTest {
     @Test
     fun comingToTheForegroundSyncsWhenTheLastSyncIsOld() = runBlocking {
         account.connect(EMAIL)
-        account.recordSuccess(EMAIL, clock.millis - 60_000, 0)
+        account.recordSuccess(EMAIL, clock.millis - 10_000, 0)
         trigger.start(scope, owner.lifecycle)
         owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        assertTrue("synced a minute ago", scheduler.requests.isEmpty())
+        assertTrue("synced a moment ago", scheduler.requests.isEmpty())
 
         owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         clock.advance(GoogleTasksSyncTrigger.FOREGROUND_STALE)
         owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         assertEquals(listOf(0L), scheduler.requests)
+    }
+
+    @Test
+    fun leavingTheAppSendsWhatIsWaiting() = runBlocking {
+        account.connect(EMAIL)
+        account.recordSuccess(EMAIL, clock.millis, 0)
+        trigger.start(scope, owner.lifecycle)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        delay(500)
+        assertEquals("nothing waits", 0, scheduler.leaving)
+
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        tasks.create(Task(calendarId = list, title = "New"))
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        withTimeout(5_000) { while (scheduler.leaving == 0) delay(50) }
+        assertTrue(scheduler.periodic)
     }
 
     @Test

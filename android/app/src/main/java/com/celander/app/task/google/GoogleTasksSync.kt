@@ -78,19 +78,20 @@ class GoogleTasksSync @Inject constructor(
 
     /**
      * Syncs every connected account in turn. A task moved into a list of another account reaches it
-     * once its old account deleted it at Google; that account then runs once more in the same call.
+     * once its old account deleted it at Google; that account then runs once more in the same call. With [undoOver] deletes
+     * do not wait for their undo window (an undo afterwards uploads the task again).
      */
-    suspend fun run(): SyncOutcome {
+    suspend fun run(undoOver: Boolean = false): SyncOutcome {
         val emails = accounts.emails
         if (emails.isEmpty()) return SyncOutcome.NotConnected
         val outcomes = linkedMapOf<String, SyncOutcome>()
         val handedOver = mutableSetOf<String>()
         for (email in emails) {
-            val result = runAccount(email)
+            val result = runAccount(email, undoOver)
             outcomes[email] = result.outcome
             handedOver += result.handedOver
         }
-        for (email in handedOver.filter { it in outcomes && it in accounts.emails }) outcomes[email] = runAccount(email).outcome
+        for (email in handedOver.filter { it in outcomes && it in accounts.emails }) outcomes[email] = runAccount(email, undoOver).outcome
         return SyncOutcome.combine(outcomes.values)
     }
 
@@ -100,7 +101,7 @@ class GoogleTasksSync @Inject constructor(
     /** One account's run and the accounts that got tasks from it (see [run]). */
     private class AccountRun(val outcome: SyncOutcome, val handedOver: Set<String> = emptySet())
 
-    private suspend fun runAccount(email: String): AccountRun = mutex.withLock {
+    private suspend fun runAccount(email: String, undoOver: Boolean = false): AccountRun = mutex.withLock {
         // Removed while waiting for the lock.
         if (accounts[email] == null) return AccountRun(SyncOutcome.NotConnected)
         accounts.setSyncing(email, true)
@@ -121,7 +122,7 @@ class GoogleTasksSync @Inject constructor(
             val refusedDeletes = mutableSetOf<Long>()
             for (pass in 0 until PUSH_PASSES) {
                 pushUpserts(session)
-                nextRunAt = pushDeletes(session, refusedDeletes)
+                nextRunAt = pushDeletes(session, refusedDeletes, if (undoOver) 0 else DELETE_GRACE)
                 if (!hasDuePushes(email, refusedDeletes)) break
             }
             if (dao.pendingUpsertsFor(email).isNotEmpty()) nextRunAt = minOf(nextRunAt ?: Long.MAX_VALUE, now() + TaskSyncScheduler.LOCAL_CHANGE_DELAY)
@@ -435,15 +436,15 @@ class GoogleTasksSync @Inject constructor(
      * refuses is added to [refused] and skipped for the rest of the run; its link stays, so the task
      * is not imported again and the delete is tried in the next run.
      */
-    private suspend fun pushDeletes(s: Session, refused: MutableSet<Long>): Long? {
+    private suspend fun pushDeletes(s: Session, refused: MutableSet<Long>, grace: Long): Long? {
         dao.dropOrphanedInFlightFor(s.email)
         var nextRunAt: Long? = null
         for (link in dao.pendingDeletesFor(s.email)) {
             val remoteId = link.remoteId ?: continue
             if (link.taskId in refused) continue
             val deletedAt = link.deletedAt
-            if (deletedAt != null && now() - deletedAt < DELETE_GRACE) {
-                nextRunAt = minOf(nextRunAt ?: Long.MAX_VALUE, deletedAt + DELETE_GRACE)
+            if (deletedAt != null && now() - deletedAt < grace) {
+                nextRunAt = minOf(nextRunAt ?: Long.MAX_VALUE, deletedAt + grace)
                 continue
             }
             try {
@@ -503,8 +504,8 @@ class GoogleTasksSync @Inject constructor(
         /** Overlap for incremental pulls and lost uploads, against clock skew between Google's servers. */
         const val OVERLAP = 5 * 60 * 1000L
 
-        /** Undo window of a delete; longer than the snackbar even with TalkBack's longer timeout. */
-        const val DELETE_GRACE = 150_000L
+        /** Undo window of a delete, longer than the 8 s snackbar. A later undo (TalkBack keeps it longer) uploads the task again. */
+        const val DELETE_GRACE = TaskSyncScheduler.LOCAL_CHANGE_DELAY
 
         /** Completed tasks that Google already hides are not imported after this. */
         const val OLD_COMPLETED = 30 * 24 * 60 * 60 * 1000L

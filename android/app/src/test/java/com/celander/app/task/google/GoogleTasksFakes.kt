@@ -225,6 +225,12 @@ class FakeScheduler : TaskSyncScheduler {
         followUps += delayMillis
     }
 
+    var leaving = 0
+
+    override fun requestOnLeaving() {
+        leaving++
+    }
+
     override fun schedulePeriodic() {
         periodic = true
     }

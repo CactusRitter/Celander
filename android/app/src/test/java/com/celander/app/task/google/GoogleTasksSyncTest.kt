@@ -225,7 +225,7 @@ class GoogleTasksSyncTest {
 
         val outcome = sync.run() as SyncOutcome.Done
         assertNotNull(outcome.nextRunIn)
-        assertTrue(outcome.nextRunIn!! in 140_000L..GoogleTasksSync.DELETE_GRACE)
+        assertTrue(outcome.nextRunIn!! in 1L..GoogleTasksSync.DELETE_GRACE - 5_000)
         assertTrue(server.writes.isEmpty())
 
         tasks.restore(removed)
@@ -235,6 +235,21 @@ class GoogleTasksSyncTest {
         assertNotNull(server.task(remoteId))
         assertEquals(remoteId, dao.link(id)!!.remoteId)
         assertTrue(dao.pendingDeletes().isEmpty())
+    }
+
+    @Test
+    fun leavingTheAppSendsTheDeleteAtOnceAndUndoStillWorks() = runBlocking {
+        val remoteId = server.serverAdd("L1", "Call mum")
+        sync.run()
+        val removed = tasks.delete(local(remoteId)!!.id)!!
+
+        sync.run(undoOver = true)
+        assertEquals(listOf("DELETE L1/$remoteId"), server.writes)
+
+        tasks.restore(removed)
+        sync.run()
+        assertEquals("Call mum", server.live("L1").single().title)
+        assertEquals(1, taskDao.getAll().size)
     }
 
     @Test

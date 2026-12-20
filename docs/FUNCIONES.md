@@ -10,7 +10,7 @@ Rutas relativas a `android/app/src/main/java/com/celander/app/`. Lo compartido: 
 ## Eventos y tareas
 - Evento: todo el día, repetición y series, varios recordatorios (event/)
 - Lugar con sugerencias y abrir en el mapa (event/PlaceSearch.kt); compartir como texto o .ics (event/EventSharing.kt)
-- Tareas por grupos, alta rápida, mostrar hechas (task/); sincronizadas con Google Tasks (task/google/)
+- Tareas por grupos, alta rápida, mostrar hechas (task/); sincronizadas con Google Tasks (task/google/): cada minuto con la app abierta, cada 15 con ella cerrada, y al salir se envía lo pendiente
 - Tareas que se repiten: solo existe la abierta; al marcarla (app, widget o notificación) se crea la siguiente y al deshacer se quita (task/TaskCompletion.kt, core/recurrence/TaskRepeat.kt)
 - Línea `[Celander: cada semana, lun y jue · 18:30 · aviso 10 min]` al final de la nota guardada (base de datos, Google y copia): repetición, hora, avisos y lugar (`al llegar a Spar · 47.07,15.44 · 150 m`); siempre en español; `Task.note` va sin ella (core/googletasks/TaskLine.kt)
 - Tareas que avisan en un lugar (notifications/TaskPlaces.kt sobre `places` de CeKit; campo en event/EditorPlace.kt): cada vez que se llega o se sale hasta hacerla, con una hora de descanso; con fecha, solo desde ese día

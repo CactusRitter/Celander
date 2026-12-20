@@ -26,8 +26,12 @@ interface GoogleTasksEntryPoint {
 class GoogleTasksSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, GoogleTasksEntryPoint::class.java)
-        val outcome = entryPoint.sync().run()
+        val outcome = entryPoint.sync().run(undoOver = inputData.getBoolean(LEAVING, false))
         if (outcome is SyncOutcome.Done) outcome.nextRunIn?.let(entryPoint.scheduler()::requestFollowUp)
         return if (outcome is SyncOutcome.Retry) Result.retry() else Result.success()
+    }
+
+    companion object {
+        const val LEAVING = "leaving"
     }
 }
