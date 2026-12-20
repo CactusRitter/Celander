@@ -1,3 +1,7 @@
+## 3.3.0
+- Aufgaben können sich wiederholen: täglich, wöchentlich, monatlich oder jährlich. Wenn du eine abhakst, erscheint die nächste.
+- Aufgaben können dich an einem Ort erinnern, bei der Ankunft oder beim Verlassen. Dafür brauchen sie die Erlaubnis, deinen Standort immer zu verwenden; der Ort steht in der Notiz der Aufgabe und kommt so auf deine anderen Geräte.
+
 ## 3.2.1
 - Monat: Die Karte des ausgewählten Tages öffnet und schließt sich flüssig.
 - Die Hinweise unten sind kleiner und verdecken die Knöpfe nicht mehr.

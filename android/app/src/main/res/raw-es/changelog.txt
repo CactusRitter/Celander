@@ -1,3 +1,7 @@
+## 3.3.0
+- Las tareas se pueden repetir: cada día, semana, mes o año. Al marcar una como hecha aparece la siguiente.
+- Las tareas pueden avisarte en un lugar, al llegar o al salir. Necesitan permiso para usar la ubicación todo el tiempo; el lugar se guarda en la nota de la tarea y así llega a tus otros dispositivos.
+
 ## 3.2.1
 - Mes: la tarjeta del día seleccionado se abre y se cierra con fluidez.
 - Los avisos de abajo son más pequeños y ya no tapan los botones.
