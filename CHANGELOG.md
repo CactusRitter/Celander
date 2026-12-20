@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- La búsqueda y la pastilla de arriba tienen la misma forma y altura que en las demás apps.
 - Diseño: botones redondos más pequeños y en el mismo sitio en todas las pantallas, Ajustes sin barra y con todas las filas iguales.
 
 ## 3.1.1 — 2026-12-19

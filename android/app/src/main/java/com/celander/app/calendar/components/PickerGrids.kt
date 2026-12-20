@@ -1,5 +1,6 @@
 package com.celander.app.calendar.components
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.MaterialTheme
 import com.ce.kit.ui.LocalMotion
@@ -290,7 +291,7 @@ private fun ExactTimeField(time: LocalTime, formats: Formats, onPick: (LocalTime
     Row(
         Modifier
             .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(CeRadius.field))
             .background(colors.surface.copy(alpha = 0.5f))
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

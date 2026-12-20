@@ -1,5 +1,6 @@
 package com.celander.app.calendar.year
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.Canvas
 import com.ce.kit.ui.glass.fadingTopEdge
 import com.ce.kit.ui.glass.glassTile
@@ -192,7 +193,7 @@ private fun MiniMonth(
 
     Column(
         modifier
-            .glassTile(RoundedCornerShape(18.dp))
+            .glassTile(RoundedCornerShape(CeRadius.tile))
             .semantics(mergeDescendants = false) {
                 contentDescription = description
                 onClick(openMonthLabel) { onOpenMonth(); true }

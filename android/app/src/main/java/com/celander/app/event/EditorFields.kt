@@ -1,5 +1,6 @@
 package com.celander.app.event
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.layout.Box
 import com.ce.kit.ui.glass.glassTile
 import androidx.compose.foundation.shape.CircleShape
@@ -110,7 +111,7 @@ fun EditorSection(modifier: Modifier = Modifier, content: @Composable () -> Unit
         modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .glassTile(RoundedCornerShape(18.dp))
+            .glassTile(RoundedCornerShape(CeRadius.tile))
             .padding(horizontal = 12.dp, vertical = 4.dp),
     ) { content() }
 }

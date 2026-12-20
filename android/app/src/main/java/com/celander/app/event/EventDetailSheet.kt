@@ -1,5 +1,6 @@
 package com.celander.app.event
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material3.MaterialTheme
 import com.ce.kit.ui.LocalMotion
@@ -218,7 +219,7 @@ private fun DetailContent(
             val openMap = stringResource(R.string.action_open_map)
             IconRow(
                 Icons.Outlined.Place,
-                modifier = Modifier.springClickable(role = Role.Button, onClickLabel = openMap, shape = RoundedCornerShape(12.dp)) {
+                modifier = Modifier.springClickable(role = Role.Button, onClickLabel = openMap, shape = RoundedCornerShape(CeRadius.field)) {
                     if (!openInMaps(context, occurrence.location)) onNoApp(R.string.error_no_maps_app)
                 },
             ) {

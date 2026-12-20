@@ -1,5 +1,6 @@
 package com.celander.app.calendar.components
 
+import com.ce.kit.ui.CeRadius
 import android.content.res.Resources
 import com.ce.kit.ui.CalendarCheckbox
 import androidx.compose.material3.MaterialTheme
@@ -101,7 +102,7 @@ fun OccurrenceRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .springClickable(shape = RoundedCornerShape(12.dp), pressedScale = ROW_PRESS_SCALE, onClick = onClick)
+            .springClickable(shape = RoundedCornerShape(CeRadius.field), pressedScale = ROW_PRESS_SCALE, onClick = onClick)
             .then(if (running) Modifier.background(colors.primaryContainer.copy(alpha = 0.55f)) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = description
@@ -170,7 +171,7 @@ fun TaskRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .springClickable(shape = RoundedCornerShape(12.dp), pressedScale = ROW_PRESS_SCALE, onClick = onClick)
+            .springClickable(shape = RoundedCornerShape(CeRadius.field), pressedScale = ROW_PRESS_SCALE, onClick = onClick)
             .semantics(mergeDescendants = true) {}
             .padding(start = 4.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

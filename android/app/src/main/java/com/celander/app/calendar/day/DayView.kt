@@ -1,5 +1,6 @@
 package com.celander.app.calendar.day
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.background
 import com.ce.kit.ui.CalendarCheckbox
 import com.ce.kit.ui.glass.glassTile
@@ -229,7 +230,7 @@ private fun WeekStrip(
             Column(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(CeRadius.tile))
                     .background(if (isSelected) colors.primaryContainer else Color.Transparent)
                     .clickable {
                         if (date == today) haptics.tick()

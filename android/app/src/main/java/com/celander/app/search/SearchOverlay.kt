@@ -178,50 +178,10 @@ fun SearchOverlay(
 
 @Composable
 private fun SearchField(text: String, onTextChange: (String) -> Unit, onBack: () -> Unit, onSubmit: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val focus = remember { FocusRequester() }
-    val hint = stringResource(R.string.search_hint)
-    LaunchedEffect(Unit) {
-        // After the overlay has faded in, so the keyboard does not fight the animation.
-        delay(MotionTokens.SHORT.toLong())
-        runCatching { focus.requestFocus() }
-    }
-    Row(
-        modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PlainIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), onBack, tint = colors.onSurface)
-        Row(
-            Modifier
-                .weight(1f)
-                .heightIn(min = Sizes.touchTarget)
-                .glassTile(CircleShape)
-                .padding(start = 12.dp, end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Outlined.Search, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(Sizes.icon))
-            Spacer(Modifier.width(8.dp))
-            BasicTextField(
-                value = text,
-                onValueChange = onTextChange,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
-                cursorBrush = SolidColor(colors.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
-                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint },
-                decorationBox = { inner ->
-                    Box {
-                        if (text.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, maxLines = 1)
-                        inner()
-                    }
-                },
-            )
-            if (text.isNotEmpty()) {
-                PlainIconButton(Icons.Rounded.Close, stringResource(R.string.search_clear), { onTextChange("") })
-            }
-        }
-    }
+    com.ce.kit.ui.CeSearchHeader(
+        text, onTextChange, stringResource(R.string.search_hint), stringResource(R.string.action_back), stringResource(R.string.search_clear),
+        onBack, modifier.padding(horizontal = 16.dp), onSearch = onSubmit,
+    )
 }
 
 @Composable

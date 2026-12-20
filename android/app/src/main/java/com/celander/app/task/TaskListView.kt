@@ -1,5 +1,6 @@
 package com.celander.app.task
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.AnimatedVisibility
 import com.ce.kit.ui.glass.fadingTopEdge
 import com.ce.kit.ui.glass.glassTile
@@ -234,7 +235,7 @@ private fun QuickAddField(onAdd: (String) -> Unit, modifier: Modifier = Modifier
         modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .glassTile(RoundedCornerShape(18.dp))
+            .glassTile(RoundedCornerShape(CeRadius.tile))
             .padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

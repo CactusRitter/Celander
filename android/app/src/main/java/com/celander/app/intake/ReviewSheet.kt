@@ -1,5 +1,6 @@
 package com.celander.app.intake
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -272,7 +273,7 @@ private fun Status(item: IntakeItem) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .glassTile(RoundedCornerShape(18.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+            .glassTile(RoundedCornerShape(CeRadius.tile), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
@@ -355,7 +356,7 @@ fun AlreadyThere(existing: EventOccurrence?, formats: Formats, zone: ZoneId, onO
             Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
-                .glassTile(RoundedCornerShape(18.dp), tint = colors.primary.copy(alpha = 0.14f))
+                .glassTile(RoundedCornerShape(CeRadius.tile), tint = colors.primary.copy(alpha = 0.14f))
                 .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
@@ -389,7 +390,7 @@ fun Conflicts(timing: EventTiming, conflicts: List<EventOccurrence>, formats: Fo
         Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .glassTile(RoundedCornerShape(18.dp), tint = colors.error.copy(alpha = 0.14f))
+            .glassTile(RoundedCornerShape(CeRadius.tile), tint = colors.error.copy(alpha = 0.14f))
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
@@ -426,8 +427,8 @@ private fun ColumnScope.EntryList(state: IntakeState.Review, formats: Formats, z
             Modifier
                 .padding(top = 8.dp)
                 .fillMaxWidth()
-                .springClickable(role = Role.Button, shape = RoundedCornerShape(12.dp)) { onSelect(index) }
-                .glassTile(RoundedCornerShape(12.dp))
+                .springClickable(role = Role.Button, shape = RoundedCornerShape(CeRadius.field)) { onSelect(index) }
+                .glassTile(RoundedCornerShape(CeRadius.field))
                 .heightIn(min = 52.dp)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {

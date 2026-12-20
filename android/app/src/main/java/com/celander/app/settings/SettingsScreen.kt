@@ -1,5 +1,6 @@
 package com.celander.app.settings
 
+import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.settings.SettingsDivider
 import com.ce.kit.ui.settings.orderedSettingsRows
 import com.ce.kit.ui.settings.SettingsChoiceRow
@@ -504,7 +505,7 @@ private fun DataPage(hasSampleData: Boolean?, viewModel: SettingsViewModel, onDe
 /** A glass card for settings rows that have their own padding (the same card as a group of the sub-pages). */
 @Composable
 private fun SettingsGroupCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp), GlassKind.Card).padding(vertical = 4.dp), content = content)
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(CeRadius.panel), GlassKind.Card).padding(vertical = 4.dp), content = content)
 }
 
 @Composable

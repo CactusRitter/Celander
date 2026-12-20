@@ -112,7 +112,7 @@ private fun ActionPill(onAdd: () -> Unit, onSearch: (() -> Unit)?) {
 private fun PillAction(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(Sizes.touchTarget)
+            .size(width = 44.dp, height = com.ce.kit.ui.glass.GlassButtonSize)
             .springClickable(role = Role.Button, shape = CircleShape, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,

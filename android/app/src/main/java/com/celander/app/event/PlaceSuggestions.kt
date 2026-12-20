@@ -1,5 +1,6 @@
 package com.celander.app.event
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +42,7 @@ fun PlaceSuggestions(places: List<PlaceSuggestion>, onPick: (PlaceSuggestion) ->
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = Sizes.touchTarget)
-                    .springClickable(role = Role.Button, onClickLabel = useLabel, shape = RoundedCornerShape(12.dp)) { onPick(place) }
+                    .springClickable(role = Role.Button, onClickLabel = useLabel, shape = RoundedCornerShape(CeRadius.field)) { onPick(place) }
                     .padding(vertical = 4.dp),
             ) {
                 Text(place.name, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)

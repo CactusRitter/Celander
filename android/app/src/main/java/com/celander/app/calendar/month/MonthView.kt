@@ -1,5 +1,6 @@
 package com.celander.app.calendar.month
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.background
 import com.ce.kit.ui.glass.GlassKind
 import com.ce.kit.ui.glass.glass
@@ -436,7 +437,7 @@ private fun DayCell(
     val colors = MaterialTheme.colorScheme
     val haptics = rememberHaptics()
     // The corners of the look (square in Retro 98 and Brutalist), so the selection outline follows the tile.
-    val shape = LocalSkin.current.shape(RoundedCornerShape(12.dp))
+    val shape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.field))
     val todayLabel = stringResource(R.string.today)
     val countLabel = pluralStringResource(R.plurals.entries_count, count, count)
     val description = listOfNotNull(formats.capitalize(date.format(formats.dayMonthLong)), todayLabel.takeIf { isToday }, countLabel)
@@ -712,7 +713,7 @@ private fun DayPanel(
     swipe: DayPanelSwipe,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().glass(RoundedCornerShape(28.dp), GlassKind.Card, elevation = 6.dp)) {
+    Column(Modifier.fillMaxSize().glass(RoundedCornerShape(CeRadius.card), GlassKind.Card, elevation = 6.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

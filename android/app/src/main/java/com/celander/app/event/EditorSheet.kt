@@ -1,5 +1,6 @@
 package com.celander.app.event
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.AnimatedContent
 import com.ce.kit.ui.glass.glassTile
 import androidx.compose.material3.MaterialTheme
@@ -314,7 +315,7 @@ private fun DiscardBanner(visible: Boolean, onKeepEditing: () -> Unit, onDiscard
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
-                .glassTile(RoundedCornerShape(18.dp), tint = colors.error.copy(alpha = 0.14f))
+                .glassTile(RoundedCornerShape(CeRadius.tile), tint = colors.error.copy(alpha = 0.14f))
                 .padding(start = 16.dp, end = 4.dp, top = 12.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {

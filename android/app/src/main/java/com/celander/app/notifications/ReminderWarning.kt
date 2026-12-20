@@ -1,5 +1,6 @@
 package com.celander.app.notifications
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.layout.Arrangement
 import com.ce.kit.ui.glass.glassTile
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,7 @@ fun ReminderWarning(access: NotificationAccess, task: Boolean, modifier: Modifie
     Column(
         modifier
             .fillMaxWidth()
-            .glassTile(RoundedCornerShape(12.dp), tint = colors.error.copy(alpha = 0.12f))
+            .glassTile(RoundedCornerShape(CeRadius.field), tint = colors.error.copy(alpha = 0.12f))
             .padding(start = 12.dp, end = 2.dp, top = 8.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {

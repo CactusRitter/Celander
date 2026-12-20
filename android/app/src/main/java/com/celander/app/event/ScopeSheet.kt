@@ -1,5 +1,6 @@
 package com.celander.app.event
 
+import com.ce.kit.ui.CeRadius
 import androidx.annotation.StringRes
 import com.ce.kit.ui.glass.glassTile
 import androidx.compose.material3.MaterialTheme
@@ -70,11 +71,11 @@ fun ScopeSheet(
                     modifier = Modifier
                         .padding(top = 8.dp)
                         .fillMaxWidth()
-                        .springClickable(role = Role.Button, shape = RoundedCornerShape(12.dp)) {
+                        .springClickable(role = Role.Button, shape = RoundedCornerShape(CeRadius.field)) {
                             chosen = scope
                             controller.close()
                         }
-                        .glassTile(RoundedCornerShape(12.dp))
+                        .glassTile(RoundedCornerShape(CeRadius.field))
                         .heightIn(min = 52.dp)
                         .padding(horizontal = 16.dp, vertical = 12.dp + 2.dp),
                 )
