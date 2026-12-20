@@ -1,3 +1,6 @@
+## 3.3.1
+- Las tareas de Google llegan antes a tus otros dispositivos: Celander las mira cada minuto con la app abierta y cada 15 minutos, más o menos, con ella cerrada. Lo que añades, cambias o borras sale a los pocos segundos, o en cuanto sales de la app.
+
 ## 3.3.0
 - Las tareas se pueden repetir: cada día, semana, mes o año. Al marcar una como hecha aparece la siguiente.
 - Las tareas pueden avisarte en un lugar, al llegar o al salir. Necesitan permiso para usar la ubicación todo el tiempo; el lugar se guarda en la nota de la tarea y así llega a tus otros dispositivos.

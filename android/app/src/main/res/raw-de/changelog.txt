@@ -1,3 +1,6 @@
+## 3.3.1
+- Google-Aufgaben kommen schneller auf deine anderen Geräte: Celander prüft sie jede Minute, solange die App offen ist, und etwa alle 15 Minuten, wenn sie geschlossen ist. Was du hinzufügst, änderst oder löschst, wird in wenigen Sekunden gesendet oder sobald du die App verlässt.
+
 ## 3.3.0
 - Aufgaben können sich wiederholen: täglich, wöchentlich, monatlich oder jährlich. Wenn du eine abhakst, erscheint die nächste.
 - Aufgaben können dich an einem Ort erinnern, bei der Ankunft oder beim Verlassen. Dafür brauchen sie die Erlaubnis, deinen Standort immer zu verwenden; der Ort steht in der Notiz der Aufgabe und kommt so auf deine anderen Geräte.

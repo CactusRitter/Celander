@@ -1,3 +1,6 @@
+## 3.3.1
+- Google tasks reach your other devices sooner: Celander checks them every minute while it is open and about every 15 minutes when it is closed. What you add, change or delete is sent within seconds, or as soon as you leave the app.
+
 ## 3.3.0
 - Tasks can repeat: every day, week, month or year. Mark one as done and the next one appears.
 - Tasks can remind you at a place, when you arrive or when you leave. They need permission to use your location all the time; the place is kept in the task’s note, so it reaches your other devices.
