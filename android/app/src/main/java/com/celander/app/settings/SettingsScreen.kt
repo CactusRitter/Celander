@@ -260,7 +260,7 @@ private fun MainPage(
             IconBubble { Icon(icon, null, tint = if (attention) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer) }
         }
     }
-    // Same order as every app (kit orderedSettingsRows): Appearance, Backup, own rows, Updates, Diagnostics.
+    // Same order as every app (kit orderedSettingsRows): Appearance, own rows, Updates, Backup, Diagnostics.
     val rows = orderedSettingsRows<@Composable () -> Unit>(
         appearance = {
             Section(
