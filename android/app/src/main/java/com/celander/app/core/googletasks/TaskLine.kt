@@ -1,28 +1,39 @@
 package com.celander.app.core.googletasks
 
+import com.celander.app.core.model.TaskPlace
 import com.celander.app.core.recurrence.Frequency
 import com.celander.app.core.recurrence.RRule
 import com.celander.app.core.recurrence.WeekdayNum
+import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
- * What Google Tasks cannot store about a repeating task, kept as the last line of its note so that it
- * reaches every device: `[Celander: cada semana, lun y jue · 18:30 · aviso 10 min]`.
+ * What Google Tasks cannot store about a task that repeats or reminds at a place, kept as the last line of
+ * its note so that it reaches every device: `[Celander: cada semana, lun y jue · 18:30 · aviso 10 min]` or
+ * `[Celander: al llegar a Spar Hauptplatz · 47.0707,15.4382 · 150 m]`.
  *
  * The stored note (database and Google) has the line; [com.celander.app.core.model.Task] has the note
  * without it and the parts as fields. The line is Spanish on every device, whatever its language, or the
  * devices would not understand each other: these words are a format, not text of the app. A line that
  * cannot be read stays in the note as it is.
  */
-data class TaskLine(val rrule: String, val time: LocalTime? = null, val reminders: List<Int> = emptyList()) {
+data class TaskLine(
+    val rrule: String? = null,
+    val time: LocalTime? = null,
+    val reminders: List<Int> = emptyList(),
+    val place: TaskPlace? = null,
+) {
 
     private fun format(): String = listOfNotNull(
-        ruleText(rrule),
+        rrule?.let(::ruleText),
         time?.format(TIME),
         reminders.takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "aviso ", postfix = " min"),
+        place?.let { (if (it.leave) LEAVE else ARRIVE) + it.name },
+        // The radius is only for who reads the note: it is the same for every place.
+        place?.let { "${plain(it.latitude)},${plain(it.longitude)}$SEPARATOR$RADIUS" },
     ).joinToString(SEPARATOR, prefix = "[Celander: ", postfix = "]")
 
     companion object {
@@ -30,6 +41,10 @@ data class TaskLine(val rrule: String, val time: LocalTime? = null, val reminder
         const val MAX_LENGTH = 300
         private const val SEPARATOR = " · "
         private const val RAW = "regla "
+        private const val ARRIVE = "al llegar a "
+        private const val LEAVE = "al salir de "
+        private const val RADIUS = "150 m"
+        private val POSITION = Regex("""^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$""")
         private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         private val LINE = Regex("""^\[Celander: (.+)]$""")
         private val EVERY = Regex("""^cada (?:(\d+) )?(\p{L}+)$""")
@@ -44,6 +59,8 @@ data class TaskLine(val rrule: String, val time: LocalTime? = null, val reminder
             Frequency.YEARLY to ("año" to "años"),
         )
         private val DAYS = DayOfWeek.entries.zip(listOf("lun", "mar", "mié", "jue", "vie", "sáb", "dom")).toMap()
+
+        private fun plain(degrees: Double): String = BigDecimal.valueOf(degrees).toPlainString()
 
         /** The note as stored: [note] with [line] at its end. */
         fun join(note: String, line: TaskLine?): String = when {
@@ -61,17 +78,26 @@ data class TaskLine(val rrule: String, val time: LocalTime? = null, val reminder
 
         private fun parse(content: String): TaskLine? {
             val parts = content.split(SEPARATOR).map { it.trim() }
-            val rrule = readRule(parts.first()) ?: return null
-            var line = TaskLine(rrule)
-            for (part in parts.drop(1)) {
+            var line = TaskLine()
+            parts.forEachIndexed { index, part ->
                 val reminders = REMINDERS.find(part)
-                line = if (reminders != null) {
-                    line.copy(reminders = reminders.groupValues[1].split(", ").map { it.toIntOrNull() ?: return null })
-                } else {
-                    line.copy(time = runCatching { LocalTime.parse(part, TIME) }.getOrNull() ?: return null)
+                line = when {
+                    reminders != null -> line.copy(reminders = reminders.groupValues[1].split(", ").map { it.toIntOrNull() ?: return null })
+                    part.startsWith(ARRIVE) || part.startsWith(LEAVE) -> line.copy(place = readPlace(part, parts.getOrNull(index + 1)) ?: return null)
+                    // Read together with the name before it.
+                    line.place != null && (POSITION.matches(part) || part == RADIUS) -> line
+                    index == 0 -> line.copy(rrule = readRule(part) ?: return null)
+                    else -> line.copy(time = runCatching { LocalTime.parse(part, TIME) }.getOrNull() ?: return null)
                 }
             }
-            return line
+            return line.takeIf { it.rrule != null || it.place != null }
+        }
+
+        private fun readPlace(words: String, position: String?): TaskPlace? {
+            val leave = words.startsWith(LEAVE)
+            val (latitude, longitude) = POSITION.find(position ?: return null)?.destructured ?: return null
+            if (latitude.toDouble() !in -90.0..90.0 || longitude.toDouble() !in -180.0..180.0) return null
+            return TaskPlace.of(words.removePrefix(if (leave) LEAVE else ARRIVE), latitude.toDouble(), longitude.toDouble(), leave)
         }
 
         /** Rules the words cannot say exactly (from imports) are written as they are. */

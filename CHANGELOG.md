@@ -4,6 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 - Tareas que se repiten: cada día, semana (con días), mes o año, con intervalo y final. Al marcar una como hecha aparece la siguiente; al deshacer, se quita. La repetición, la hora y los avisos de esas tareas viajan a los demás dispositivos en una línea al final de la nota en Google Tasks, que Celander no enseña.
+- Tareas que avisan en un lugar, al llegar o al salir, con o sin fecha: avisan cada vez hasta que la tarea esté hecha (con fecha, desde ese día). Se busca una dirección, se usa «Estoy aquí» o se repite un lugar de otra tarea. El lugar viaja en la misma línea de la nota. Necesita el permiso de ubicación «todo el tiempo»; si falta, la tarea lo dice.
 
 ## 3.2.1 — 2026-12-20
 - Ajustes: «Copia de seguridad» pasa al final, justo antes de «Diagnóstico».

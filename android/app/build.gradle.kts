@@ -150,6 +150,7 @@ dependencies {
     // Google Tasks sync: sign-in and consent, the REST client, foreground detection.
     implementation(libs.okhttp)
     implementation(libs.firebase.messaging)
+    implementation(kitLibs.play.services.location)
     implementation(libs.androidx.lifecycle.process)
 
     debugImplementation(libs.androidx.compose.ui.tooling)

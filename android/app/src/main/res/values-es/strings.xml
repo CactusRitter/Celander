@@ -687,4 +687,9 @@
         <item quantity="one">y %d más</item>
         <item quantity="other">y %d más</item>
     </plurals>
+
+    <!-- Tasks that remind at a place -->
+    <string name="task_place_blocked">Este dispositivo no te avisará ahí: no tiene permiso para usar la ubicación todo el tiempo.</string>
+    <string name="task_place_allow">Permitir</string>
+    <string name="task_place_in_google">El lugar se guarda en la nota de la tarea, en tu cuenta de Google.</string>
 </resources>

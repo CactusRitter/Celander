@@ -8,6 +8,7 @@ import com.celander.app.core.database.TaskEntity
 import com.celander.app.core.database.toEntity
 import com.celander.app.core.database.toModel
 import com.celander.app.core.model.Task
+import com.celander.app.core.model.TaskPlace
 import com.celander.app.core.time.TimeSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -23,6 +24,11 @@ class TaskRepository @Inject constructor(
 ) {
     /** All tasks of visible calendars, for the task overview. */
     val visibleTasks: Flow<List<Task>> = dao.observeVisible().map { list -> list.map { it.toModel() } }
+
+    /** The places tasks remind at, done ones included, each once and the latest first. */
+    val places: Flow<List<TaskPlace>> = dao.observeVisible().map { list ->
+        list.sortedByDescending { it.updatedAt }.mapNotNull { it.toModel().place?.copy(leave = false) }.distinct().take(MAX_PLACES)
+    }
 
     suspend fun get(id: Long): Task? = dao.getById(id)?.toModel()
 
@@ -56,5 +62,9 @@ class TaskRepository @Inject constructor(
     suspend fun restore(entity: TaskEntity) = db.withTransaction {
         dao.restore(entity)
         googleTasks.clearDeleted(entity.id)
+    }
+
+    private companion object {
+        const val MAX_PLACES = 8
     }
 }

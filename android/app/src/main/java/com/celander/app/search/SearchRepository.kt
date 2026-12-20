@@ -5,6 +5,7 @@ import com.celander.app.core.database.CelanderDatabase
 import com.celander.app.core.database.EventDao
 import com.celander.app.core.database.ExceptionDao
 import com.celander.app.core.database.TaskDao
+import com.celander.app.core.database.storedNote
 import com.celander.app.core.database.toModel
 import com.celander.app.core.di.DefaultDispatcher
 import com.celander.app.core.model.CalendarInfo
@@ -96,9 +97,9 @@ class SearchRepository @Inject constructor(
         val exceptions = events.filter { it.isRecurring }.associate { event ->
             event.id to exceptionDao.getForEvent(event.id).map { it.toModel(event.zone) }
         }
-        // The index also has the line of a repeating task, which nobody sees and so nobody searches.
+        // The index also has the line for the repetition and the place, which nobody sees and so nobody searches.
         val tasks = taskDao.search(match).map { it.toModel() }
-            .filter { allowed(it.calendarId) && (!it.isRecurring || query?.matches(it.title, it.note) == true) }
+            .filter { allowed(it.calendarId) && (it.storedNote == it.note || query?.matches(it.title, it.note) == true) }
         val zone = time.zone()
         val now = time.now()
         val today = now.atZone(zone).toLocalDate()

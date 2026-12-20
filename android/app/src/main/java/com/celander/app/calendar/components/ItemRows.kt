@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -191,7 +192,7 @@ fun TaskRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (due.isNotEmpty() || overdue || task.isRecurring) {
+            if (due.isNotEmpty() || overdue || task.isRecurring || task.place != null) {
                 val dueColor = if (overdue) colors.error else colors.onSurfaceVariant
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (due.isNotEmpty() || overdue) {
@@ -208,6 +209,16 @@ fun TaskRow(
                     }
                     if (task.isRecurring) {
                         Icon(Icons.Outlined.Repeat, null, tint = dueColor, modifier = Modifier.width(Sizes.iconSmall - 3.dp))
+                    }
+                    task.place?.let { place ->
+                        Icon(Icons.Outlined.Place, null, tint = colors.onSurfaceVariant, modifier = Modifier.width(Sizes.iconSmall - 3.dp))
+                        Text(
+                            place.name,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

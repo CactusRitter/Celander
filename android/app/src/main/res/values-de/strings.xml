@@ -659,4 +659,9 @@
         <item quantity="one">und %d weiterer</item>
         <item quantity="other">und %d weitere</item>
     </plurals>
+
+    <!-- Tasks that remind at a place -->
+    <string name="task_place_blocked">Dieses Gerät erinnert dich dort nicht: Es darf den Standort nicht immer verwenden.</string>
+    <string name="task_place_allow">Erlauben</string>
+    <string name="task_place_in_google">Der Ort wird in der Notiz der Aufgabe in deinem Google-Konto gespeichert.</string>
 </resources>

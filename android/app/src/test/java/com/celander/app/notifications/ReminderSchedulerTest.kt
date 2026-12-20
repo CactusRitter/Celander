@@ -6,9 +6,11 @@ import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
+import com.ce.kit.places.Crossing
 import com.celander.app.core.model.EventException
 import com.celander.app.core.model.EventTiming
 import com.celander.app.core.model.Task
+import com.celander.app.core.model.TaskPlace
 import com.celander.app.core.time.TimeSource
 import com.celander.app.testing.BERLIN
 import com.celander.app.testing.TestEnvironment
@@ -236,5 +238,58 @@ class ReminderSchedulerTest {
         clock.instant = clock.instant.plus(ReminderScheduler.SNOOZE).plusSeconds(60)
         scheduler.deliverDue()
         assertEquals(listOf(id), notifier.shown().map { it.refId })
+    }
+
+    private val spar = TaskPlace.of("Spar", 47.0707, 15.43819, leave = false)
+
+    @Test
+    fun aPlaceRemindsEveryTimeUntilTheTaskIsDone() = runBlocking {
+        val id = env.tasks.create(Task(calendarId = calendarId, title = "Bread", place = spar))
+        val arrived = Crossing(setOf(id.toString()), leaving = false)
+        scheduler.deliverPlaces(Crossing(setOf(id.toString()), leaving = true))
+        assertEquals("leaving is not arriving", emptyList<DueReminder>(), notifier.shown())
+
+        scheduler.deliverPlaces(arrived)
+        assertEquals(listOf(id), notifier.shown().map { it.refId })
+        dismissAll()
+
+        // Standing at the edge of the circle crosses it again and again.
+        clock.instant = clock.instant.plus(Duration.ofMinutes(5))
+        scheduler.deliverPlaces(arrived)
+        assertEquals(emptyList<DueReminder>(), notifier.shown())
+
+        // Now it should remind on leaving: the rest after arriving does not count.
+        env.tasks.update(env.tasks.get(id)!!.copy(place = spar.copy(leave = true)))
+        scheduler.deliverPlaces(Crossing(setOf(id.toString()), leaving = true))
+        assertEquals(listOf(id), notifier.shown().map { it.refId })
+        dismissAll()
+        env.tasks.update(env.tasks.get(id)!!.copy(place = spar))
+
+        // The next visit, also after the ordinary reminders have tidied what they remember.
+        clock.instant = clock.instant.plus(Duration.ofHours(20))
+        scheduler.deliverDue()
+        scheduler.deliverPlaces(arrived)
+        assertEquals(listOf(id), notifier.shown().map { it.refId })
+        dismissAll()
+
+        env.tasks.setDone(id, true)
+        clock.instant = clock.instant.plus(Duration.ofHours(20))
+        scheduler.deliverPlaces(arrived)
+        assertEquals(emptyList<DueReminder>(), notifier.shown())
+    }
+
+    @Test
+    fun aPlaceWithADateWaitsForItsDay() = runBlocking {
+        val today = LocalDate.of(2026, 10, 23)
+        fun bread(id: Long, due: LocalDate?, leave: Boolean = false, done: Boolean = false) =
+            Task(id = id, calendarId = calendarId, title = "Bread", dueDate = due, place = spar.copy(leave = leave), done = done)
+        val tasks = listOf(
+            bread(1, today.plusDays(1)), bread(2, today), bread(3, today.minusDays(3)), bread(4, null),
+            bread(5, null, leave = true), bread(6, null, done = true), bread(7, null).copy(place = null),
+        )
+        val all = tasks.map { it.id.toString() }.toSet()
+        assertEquals(listOf(2L, 3L, 4L), TaskPlaces.due(tasks, Crossing(all, leaving = false), today).map { it.id })
+        assertEquals(listOf(5L), TaskPlaces.due(tasks, Crossing(all, leaving = true), today).map { it.id })
+        assertEquals(setOf("1", "2", "3", "4", "5"), TaskPlaces.fences(tasks).map { it.id }.toSet())
     }
 }

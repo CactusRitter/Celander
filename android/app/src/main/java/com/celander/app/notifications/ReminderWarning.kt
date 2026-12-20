@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -31,6 +32,12 @@ import com.ce.kit.ui.TextAction
 @Composable
 fun ReminderWarning(access: NotificationAccess, task: Boolean, modifier: Modifier = Modifier) {
     if (!access.status.blocks(task)) return
+    WarningCard(Icons.Outlined.NotificationsOff, stringResource(R.string.reminders_blocked), stringResource(R.string.reminders_turn_on), { access.fix(task) }, modifier)
+}
+
+/** Says that something will not remind as it is, with the [action] that helps. */
+@Composable
+fun WarningCard(icon: ImageVector, text: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier
@@ -40,14 +47,14 @@ fun ReminderWarning(access: NotificationAccess, task: Boolean, modifier: Modifie
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.NotificationsOff, null, tint = colors.error, modifier = Modifier.size(Sizes.iconSmall + 2.dp))
+            Icon(icon, null, tint = colors.error, modifier = Modifier.size(Sizes.iconSmall + 2.dp))
             Text(
-                stringResource(R.string.reminders_blocked),
+                text,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurface,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
         }
-        TextAction(stringResource(R.string.reminders_turn_on), onClick = { access.fix(task) }, modifier = Modifier.align(Alignment.End))
+        TextAction(action, onClick = onAction, modifier = Modifier.align(Alignment.End))
     }
 }

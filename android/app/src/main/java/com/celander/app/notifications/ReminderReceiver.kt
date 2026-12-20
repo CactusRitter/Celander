@@ -21,6 +21,8 @@ abstract class InjectedReceiver : BroadcastReceiver() {
 class ReminderReceiver : InjectedReceiver() {
     @Inject lateinit var scheduler: ReminderScheduler
 
+    @Inject lateinit var places: TaskPlaces
+
     @Inject @ApplicationScope
     lateinit var scope: CoroutineScope
 
@@ -33,7 +35,10 @@ class ReminderReceiver : InjectedReceiver() {
                     ACTION_FIRE -> scheduler.deliverDue()
                     ACTION_SNOOZE -> intent.reminder()?.let { scheduler.snooze(it) }
                     ACTION_DONE -> intent.reminder()?.let { scheduler.completeTask(it) }
-                    else -> scheduler.reschedule()
+                    else -> {
+                        scheduler.reschedule()
+                        places.sync()
+                    }
                 }
             } finally {
                 pending.finish()

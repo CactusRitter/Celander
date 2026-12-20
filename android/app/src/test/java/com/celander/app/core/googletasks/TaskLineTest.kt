@@ -1,5 +1,6 @@
 package com.celander.app.core.googletasks
 
+import com.celander.app.core.model.TaskPlace
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -47,8 +48,29 @@ class TaskLineTest {
     }
 
     @Test
+    fun aPlaceIsWrittenAndReadBack() {
+        val spar = TaskPlace.of("Spar Hauptplatz", 47.07070001, 15.43819, leave = false)
+        val stored = TaskLine.join("Integral", TaskLine(place = spar))
+        assertEquals("Integral\n\n[Celander: al llegar a Spar Hauptplatz · 47.0707,15.43819 · 150 m]", stored)
+        assertEquals("Integral" to TaskLine(place = spar), TaskLine.split(stored))
+
+        for (place in listOf(
+            TaskPlace.of("Casa", -33.5, -0.00004, leave = true),
+            TaskPlace.of(" Bar «a · b» [x]\n2.º, 18:30 ", 0.0, 179.99999, leave = true),
+            TaskPlace.of("cada día", 47.0, 15.0, leave = false),
+            TaskPlace.of("x".repeat(500), 47.0, 15.0, leave = false),
+            TaskPlace.of(" ", 47.0, 15.0, leave = false),
+        )) {
+            val line = TaskLine("FREQ=WEEKLY;BYDAY=MO,TH", LocalTime.of(7, 5), listOf(0, 10), place)
+            val text = TaskLine.join("n", line)
+            assertEquals("n" to line, TaskLine.split(text))
+            assertTrue(text.length < TaskLine.MAX_LENGTH)
+        }
+    }
+
+    @Test
     fun aDamagedLineStaysInTheNote() {
-        for (note in listOf("a\n\n[Celander: cada luna]", "[Celander: cada día · 25:00]", "[Celander: cada semana, lunes]", "[Celander: cada día · aviso x min]", "[Celander: ]", "[Celander: cada día] y más", "plain", "")) {
+        for (note in listOf("a\n\n[Celander: cada luna]", "[Celander: cada día · 25:00]", "[Celander: cada semana, lunes]", "[Celander: cada día · aviso x min]", "[Celander: ]", "[Celander: al llegar a Spar]", "[Celander: al llegar a Spar · 47.1]", "[Celander: al llegar a Spar · 147.1,15.2 · 150 m]", "[Celander: 18:30]", "[Celander: cada día] y más", "plain", "")) {
             val (text, line) = TaskLine.split(note)
             assertNull(note, line)
             assertEquals(note, text)

@@ -7,6 +7,7 @@ import com.celander.app.calendar.data.CalendarsRepository
 import com.celander.app.core.di.ApplicationScope
 import com.celander.app.notifications.ReminderNotifier
 import com.celander.app.notifications.ReminderScheduler
+import com.celander.app.notifications.TaskPlaces
 import com.celander.app.task.google.GoogleTasksSyncTrigger
 import com.celander.app.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
@@ -21,6 +22,8 @@ class CelanderApp : Application() {
     @Inject lateinit var notifier: ReminderNotifier
 
     @Inject lateinit var reminders: ReminderScheduler
+
+    @Inject lateinit var places: TaskPlaces
 
     @Inject lateinit var widgets: WidgetUpdater
 
@@ -43,6 +46,7 @@ class CelanderApp : Application() {
         // The first calendar is named in the language of the first start.
         scope.launch { calendars.ensureDefault(getString(R.string.default_calendar_name)) }
         reminders.start(scope)
+        places.start(scope)
         widgets.start(scope)
         // Removes Google lists restored from a backup without their account, then syncs on changes.
         googleTasks.start(scope)
@@ -51,7 +55,13 @@ class CelanderApp : Application() {
         // Instant calendar updates through Firebase and the relay, when the keys are set (otherwise the polling above).
         push.start(scope)
         // While the app is on screen: look for changes at the accounts every minute.
-        registerActivityLifecycleCallbacks(VisibleTracker { visible -> accounts.onVisibilityChanged(scope, visible) })
+        registerActivityLifecycleCallbacks(
+            VisibleTracker { visible ->
+                accounts.onVisibilityChanged(scope, visible)
+                // Back from Android's settings the location may be allowed, or on again.
+                if (visible) scope.launch { places.sync() }
+            },
+        )
     }
 }
 

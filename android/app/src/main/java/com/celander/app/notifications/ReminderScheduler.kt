@@ -8,6 +8,7 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.ce.kit.log.AppLog
+import com.ce.kit.places.Crossing
 import com.celander.app.core.database.CalendarDao
 import com.celander.app.core.database.CelanderDatabase
 import com.celander.app.core.database.EventDao
@@ -107,6 +108,23 @@ class ReminderScheduler @Inject constructor(
         val key = ReminderNotifier.SNOOZE_PREFIX + reminder.key.removePrefix(ReminderNotifier.SNOOZE_PREFIX)
         snoozeDao.upsert(SnoozeEntity(key, reminder.kind.name, reminder.refId, reminder.occurrenceStart, time.now().plus(SNOOZE).toEpochMilli()))
         reschedule()
+    }
+
+    /**
+     * A watched place was crossed: its tasks are shown, again every time until they are done. Standing
+     * at the edge of the circle crosses it over and over, so a task rests for [PLACE_REST] in between
+     * (not when it got another place, or leaving instead of arriving).
+     */
+    suspend fun deliverPlaces(crossing: Crossing) = mutex.withLock {
+        val now = time.now()
+        val rested = handledKeys(now).filterTo(mutableSetOf()) { abs(now.toEpochMilli() - handled.getLong(it, 0)) < PLACE_REST.toMillis() }
+        val due = TaskPlaces.due(taskDao.getAll().map { it.toModel() }, crossing, time.today())
+            .associateBy { task -> "t:${task.id}$PLACE_KEY|${task.place?.copy(name = "")}" } - rested
+        AppLog.i("reminders", "${if (crossing.leaving) "left" else "arrived at"} the place of ${crossing.ids.size} task(s), ${due.size} to show")
+        for ((rest, task) in due) {
+            show(DueReminder("t:${task.id}$PLACE_KEY", ReminderKind.TASK, task.id, 0, now), now)
+            handled.edit { putLong(rest, now.toEpochMilli()) }
+        }
     }
 
     suspend fun completeTask(reminder: DueReminder) {
@@ -234,7 +252,7 @@ class ReminderScheduler @Inject constructor(
                 val task = taskDao.getById(reminder.refId)?.toModel() ?: return
                 if (task.done) return
                 val calendar = calendars[task.calendarId] ?: return
-                notifier.showTask(reminder, TaskItem(task, calendar), formats, today)
+                notifier.showTask(reminder, TaskItem(task, calendar), formats, today, atPlace = reminder.key.endsWith(PLACE_KEY))
             }
         }
     }
@@ -278,6 +296,10 @@ class ReminderScheduler @Inject constructor(
         /** Longer than the largest zone difference (26 h), so a move west cannot bring a shown reminder back. */
         private val KEY_RETENTION: Duration = Duration.ofHours(48)
         val SNOOZE: Duration = Duration.ofMinutes(10)
+
+        /** Ends the key of a reminder at a place. */
+        private const val PLACE_KEY = ":place:0"
+        val PLACE_REST: Duration = Duration.ofHours(1)
 
         fun canScheduleExact(alarms: AlarmManager): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
     }

@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlinx.serialization.Serializable
 
 enum class CalendarView { YEAR, MONTH, DAY, AGENDA }
 
@@ -180,6 +181,24 @@ data class EventException(
     val timing: EventTiming? = null,
 )
 
+/** Where a task reminds: on arriving, or on leaving ([leave]). Made with [of], which keeps it as its line can say it. */
+@Serializable
+data class TaskPlace(val name: String, val latitude: Double, val longitude: Double, val leave: Boolean = false) {
+    companion object {
+        private const val MAX_NAME = 80
+
+        fun of(name: String, latitude: Double, longitude: Double, leave: Boolean) = TaskPlace(
+            name = name.replace('·', '-').replace(Regex("\\s+"), " ").trim().take(MAX_NAME).trim().ifEmpty { "?" },
+            latitude = metre(latitude),
+            longitude = metre(longitude),
+            leave = leave,
+        )
+
+        /** Five decimals: to the metre. */
+        private fun metre(degrees: Double) = Math.round(degrees * 100_000) / 100_000.0
+    }
+}
+
 data class Task(
     val id: Long = 0,
     val calendarId: Long,
@@ -189,6 +208,8 @@ data class Task(
     val dueTime: LocalTime? = null,
     /** Repetition; completing the task makes the next one. Travels in the note (see TaskLine). */
     val rrule: String? = null,
+    /** Reminds at this place every time until the task is done; with a due date, from that day on. Travels in the note too. */
+    val place: TaskPlace? = null,
     val reminders: List<Int> = emptyList(),
     val done: Boolean = false,
     val completedAt: Long? = null,

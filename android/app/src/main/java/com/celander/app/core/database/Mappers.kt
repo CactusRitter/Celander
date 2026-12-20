@@ -112,7 +112,7 @@ fun EventException.toEntity(): EventExceptionEntity {
     )
 }
 
-/** The line of a repeating task is the truth about its time and reminders: it may have come from another device. */
+/** The line of a task that has one is the truth about its time and reminders: it may have come from another device. */
 fun TaskEntity.toModel(): Task {
     val (text, line) = TaskLine.split(note)
     return Task(
@@ -123,6 +123,7 @@ fun TaskEntity.toModel(): Task {
         dueDate = dueDay?.let(LocalDate::ofEpochDay),
         dueTime = if (line != null) line.time?.takeIf { dueDay != null } else dueMinute?.let { LocalTime.of(it / 60, it % 60) },
         rrule = line?.rrule,
+        place = line?.place,
         reminders = line?.reminders ?: reminders,
         done = done,
         completedAt = completedAt,
@@ -132,8 +133,9 @@ fun TaskEntity.toModel(): Task {
     )
 }
 
-/** The note with the line that carries the repetition, as it is stored here and at Google. */
-val Task.storedNote: String get() = TaskLine.join(note, rrule?.let { TaskLine(it, dueTime, reminders) })
+/** The note with the line that carries the repetition and the place, as it is stored here and at Google. */
+val Task.storedNote: String
+    get() = TaskLine.join(note, if (rrule != null || place != null) TaskLine(rrule, dueTime, reminders, place) else null)
 
 fun Task.toEntity(): TaskEntity = TaskEntity(
     id = id,

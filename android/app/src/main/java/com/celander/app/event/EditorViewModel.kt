@@ -16,6 +16,7 @@ import com.celander.app.core.model.Event
 import com.celander.app.core.model.EventTiming
 import com.celander.app.core.model.ReminderDefaults
 import com.celander.app.core.model.Task
+import com.celander.app.core.model.TaskPlace
 import com.celander.app.core.places.PlaceSuggestion
 import com.celander.app.core.recurrence.OccurrenceCalculator
 import com.celander.app.core.recurrence.RRule
@@ -82,6 +83,7 @@ data class EditorDraft(
     val hasDueDate: Boolean = false,
     val hasDueTime: Boolean = false,
     val note: String = "",
+    val place: TaskPlace? = null,
     val eventId: Long? = null,
     val taskId: Long? = null,
     val uid: String? = null,
@@ -154,7 +156,7 @@ data class EditorUiState(
 
     val titleTooLong: Boolean get() = googleTask && draft!!.title.trim().length > GOOGLE_TITLE_MAX
     val noteTooLong: Boolean
-        get() = googleTask && draft!!.note.trim().length > GOOGLE_NOTE_MAX - if (draft.rrule != null) TaskLine.MAX_LENGTH else 0
+        get() = googleTask && draft!!.note.trim().length > GOOGLE_NOTE_MAX - if (draft.rrule != null || draft.place != null) TaskLine.MAX_LENGTH else 0
 
     companion object {
         /** Google Tasks' limits for title and notes. */
@@ -441,6 +443,7 @@ class EditorViewModel @Inject constructor(
             hasDueDate = task.dueDate != null,
             hasDueTime = task.dueTime != null,
             note = task.note,
+            place = task.place,
             taskId = task.id,
             taskDone = task.done,
             isSample = task.isSample,
@@ -616,6 +619,12 @@ class EditorViewModel @Inject constructor(
     fun setColor(key: String?) = update { it.copy(colorKey = key) }
 
     fun setNote(value: String) = update { it.copy(note = value) }
+
+    fun setPlace(place: TaskPlace?) = update { it.copy(place = place) }
+
+    /** Places of other tasks, the latest first, to choose again. */
+    val knownPlaces: StateFlow<List<TaskPlace>> = tasks.places
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun setHasDueDate(value: Boolean) = update { it.copy(hasDueDate = value, hasDueTime = value && it.hasDueTime) }
 
@@ -795,6 +804,7 @@ class EditorViewModel @Inject constructor(
             note = d.note.trim(),
             dueDate = d.startDate.takeIf { d.hasDueDate }?.let { day -> d.rrule?.let { TaskRepeat.start(it, day) } ?: day },
             rrule = d.rrule.takeIf { d.hasDueDate },
+            place = d.place,
             dueTime = d.startTime.takeIf { d.hasDueDate && d.hasDueTime },
             reminders = if (d.hasDueDate) d.reminders else emptyList(),
             done = existing?.done ?: false,
@@ -819,6 +829,7 @@ class EditorViewModel @Inject constructor(
             dueDate = if (dueEdited) edited.dueDate else existing.dueDate,
             dueTime = if (dueEdited) edited.dueTime else existing.dueTime,
             rrule = if (repeatEdited) edited.rrule else existing.rrule,
+            place = if (d.place != i.place) edited.place else existing.place,
             reminders = if (dueEdited || d.reminders != i.reminders) edited.reminders else existing.reminders,
         )
     }

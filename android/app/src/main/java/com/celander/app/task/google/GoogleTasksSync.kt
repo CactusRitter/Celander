@@ -294,7 +294,7 @@ class GoogleTasksSync @Inject constructor(
             return
         }
         // The next one of a repeating task completed on two devices: both made the same, one is enough.
-        if (!fields.done && TaskLine.split(fields.note).second != null) {
+        if (!fields.done && TaskLine.split(fields.note).second?.rrule != null) {
             val twin = taskDao.getForCalendar(list.calendarId).firstOrNull { it.fields() == fields && dao.link(it.id) == null }
             if (twin != null) {
                 dao.upsertLink(newLink(twin.id, list.account, list.remoteId).copy(remoteId = item.id, etag = item.etag, remoteUpdated = remoteUpdated).withBase(fields))

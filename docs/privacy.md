@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Privacy Policy
 
-*Last updated: 22 November 2026* · [Español](#español) · [Deutsch](#deutsch)
+*Last updated: 20 December 2026* · [Español](#español) · [Deutsch](#deutsch)
 
 Celander ("the app") is an Android calendar and task app, developed by César Caballero ("I", "me"). This policy explains what information the app accesses, how it is used and stored, and your choices. Celander is a small personal project distributed to a few people as an APK; it is not published on Google Play.
 
@@ -30,6 +30,8 @@ When you add a Microsoft account (Outlook.com, Hotmail, Microsoft 365), you gran
 The app uses this access only to provide the features you see in the app, at your request.
 
 The app also asks Android for permission to show **notifications**, to schedule **exact alarms** so that event reminders arrive on time, and to re-schedule them after your phone restarts. The app does not read the calendar of the Android system (the calendar provider) and does not ask for access to your files or photos. Your contacts are read only through Google, with the separate permission above, if you switch on "Birthdays from contacts".
+
+**Location**, only if you give a task a place to remind you at: the app asks Android for your location (also while the app is closed), so that your phone can tell when you arrive at or leave that place. Google Play services does this on the phone; your position is not stored, and neither sent to me nor to anyone else by the app. Looking up an address uses Android's own geocoder, which sends the text you typed (or, with "I'm here", your position at that moment) to Google. The place you choose (name and coordinates) is saved with the task: for a task in a Google Tasks list, in its note in your Google account.
 
 ## How information is stored
 - Your calendars, events, tasks and reminders are kept in a **local database on your phone** so the app works quickly and offline.
@@ -73,7 +75,7 @@ César Caballero · cesar.a.caballerot@gmail.com
 
 # Política de privacidad {#español}
 
-*Última actualización: 22 de noviembre de 2026* · [English](#privacy-policy) · [Deutsch](#deutsch)
+*Última actualización: 20 de diciembre de 2026* · [English](#privacy-policy) · [Deutsch](#deutsch)
 
 Celander ("la app") es una aplicación de calendario y tareas para Android, desarrollada por César Caballero ("yo"). Esta política explica a qué información accede la app, cómo se usa y se guarda, y qué puedes decidir tú. Celander es un pequeño proyecto personal que se reparte como APK a unas pocas personas; no está publicada en Google Play.
 
@@ -98,6 +100,8 @@ Al añadir una cuenta de Microsoft (Outlook.com, Hotmail, Microsoft 365) concede
 La app usa este acceso solo para ofrecer las funciones que ves en ella, a petición tuya.
 
 La app también pide a Android permiso para mostrar **notificaciones**, programar **alarmas exactas** para que los recordatorios de eventos lleguen a su hora y reprogramarlos cuando el teléfono se reinicia. La app no lee el calendario del sistema Android (el proveedor de calendarios) y no pide acceso a tus archivos ni fotos. Tus contactos se leen solo a través de Google, con el permiso aparte de arriba, si activas «Cumpleaños de los contactos».
+
+**Ubicación**, solo si pones a una tarea un lugar en el que avisarte: la app pide a Android tu ubicación (también con la app cerrada) para que el teléfono sepa cuándo llegas a ese lugar o sales de él. Lo hacen los servicios de Google Play en el propio teléfono; tu posición no se guarda, y la app no me la envía ni a mí ni a nadie. Para buscar una dirección se usa el buscador de Android, que envía a Google el texto que escribes (o, con «Estoy aquí», tu posición en ese momento). El lugar que eliges (nombre y coordenadas) se guarda con la tarea: si está en una lista de Google Tasks, en su nota, en tu cuenta de Google.
 
 ## Cómo se guarda la información
 - Tus calendarios, eventos, tareas y recordatorios se guardan en una **base de datos local en tu teléfono** para que la app funcione rápido y sin conexión.
@@ -141,7 +145,7 @@ César Caballero · cesar.a.caballerot@gmail.com
 
 # Datenschutzerklärung {#deutsch}
 
-*Zuletzt aktualisiert: 22. November 2026* · [English](#privacy-policy) · [Español](#español)
+*Zuletzt aktualisiert: 20. Dezember 2026* · [English](#privacy-policy) · [Español](#español)
 
 Celander („die App“) ist eine Kalender- und Aufgaben-App für Android, entwickelt von César Caballero („ich“). Diese Erklärung beschreibt, auf welche Informationen die App zugreift, wie sie verwendet und gespeichert werden und welche Möglichkeiten du hast. Celander ist ein kleines privates Projekt, das als APK an ein paar Personen weitergegeben wird; es ist nicht bei Google Play veröffentlicht.
 
@@ -166,6 +170,8 @@ Wenn du ein Microsoft-Konto hinzufügst (Outlook.com, Hotmail, Microsoft 365), e
 Die App nutzt diesen Zugriff nur, um dir die Funktionen bereitzustellen, die du in der App siehst, auf deinen Wunsch.
 
 Außerdem bittet die App Android um die Erlaubnis, **Benachrichtigungen** anzuzeigen, **exakte Alarme** zu planen, damit Termin-Erinnerungen pünktlich kommen, und sie nach einem Neustart des Telefons neu zu planen. Die App liest nicht den Kalender des Android-Systems (den Kalenderanbieter) und fragt nicht nach Zugriff auf deine Dateien oder Fotos. Deine Kontakte werden nur über Google gelesen, mit der oben genannten separaten Berechtigung, wenn du „Geburtstage aus Kontakten“ einschaltest.
+
+**Standort**, nur wenn du einer Aufgabe einen Ort gibst, an dem sie dich erinnern soll: Die App bittet Android um deinen Standort (auch wenn sie geschlossen ist), damit dein Telefon merkt, wann du an diesem Ort ankommst oder ihn verlässt. Das erledigen die Google Play-Dienste auf dem Telefon; deine Position wird nicht gespeichert und von der App weder an mich noch an andere gesendet. Für die Adresssuche wird die Suche von Android genutzt, die den eingetippten Text (oder bei „Ich bin hier“ deine Position in diesem Moment) an Google sendet. Der gewählte Ort (Name und Koordinaten) wird mit der Aufgabe gespeichert: bei einer Aufgabe in einer Google-Tasks-Liste in ihrer Notiz in deinem Google-Konto.
 
 ## Wie Informationen gespeichert werden
 - Deine Kalender, Termine, Aufgaben und Erinnerungen liegen in einer **lokalen Datenbank auf deinem Telefon**, damit die App schnell und auch offline funktioniert.

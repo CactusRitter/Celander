@@ -233,7 +233,7 @@ private fun ColumnScope.EditorContent(
         onSave = {
             if (draft.title.isBlank()) runCatching { titleFocus.requestFocus() } else focusManager.clearFocus()
             // Reminders of the phone's calendars come from the calendar app, not from Celander.
-            if (draft.reminders.isNotEmpty() && (draft.kind == EntryKind.EVENT || draft.hasDueDate)) notifications.askOnce()
+            if (draft.reminders.isNotEmpty() && (draft.kind == EntryKind.EVENT || draft.hasDueDate) || draft.kind == EntryKind.TASK && draft.place != null) notifications.askOnce()
             viewModel.save()
         },
     )
@@ -695,12 +695,23 @@ private fun TaskFields(
                     formats = formats,
                     onChange = viewModel::setReminders,
                     warning = { if (draft.reminders.isNotEmpty()) ReminderWarning(notifications, task = true) },
-                    note = if (state.googleTask && rrule == null) stringResource(R.string.editor_google_task_local_only) else null,
+                    note = if (state.googleTask && rrule == null && draft.place == null) stringResource(R.string.editor_google_task_local_only) else null,
                 )
             }
         }
     }
     EditorSection(Modifier.staggeredEntrance(3, entrance)) {
+        val known by viewModel.knownPlaces.collectAsStateWithLifecycle()
+        PlaceSection(
+            place = draft.place,
+            known = known,
+            inGoogle = state.googleTask,
+            onChange = viewModel::setPlace,
+            // With a date the same warning already stands by its reminders.
+            warning = { if (!draft.hasDueDate || draft.reminders.isEmpty()) ReminderWarning(notifications, task = true) },
+        )
+    }
+    EditorSection(Modifier.staggeredEntrance(4, entrance)) {
         EditorTextField(draft.note, viewModel::setNote, stringResource(R.string.editor_note), Icons.AutoMirrored.Outlined.Notes, singleLine = false)
         if (state.noteTooLong) TooLong(EditorUiState.GOOGLE_NOTE_MAX)
     }

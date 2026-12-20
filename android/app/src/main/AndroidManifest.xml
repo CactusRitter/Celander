@@ -10,6 +10,13 @@
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Tasks that remind at a place; asked for only when the first one gets a place. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
     <!-- Google Tasks sync; only used after the user connected an account. -->
     <!-- To hand a downloaded new version of Celander (from GitHub) to the Android installer. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -78,6 +85,11 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- Arriving at or leaving the place of a task (Google Play's geofences, on the device). -->
+        <receiver
+            android:name=".notifications.TaskPlaceReceiver"
+            android:exported="false" />
 
         <!-- Home screen widgets: month, day, year and tasks. -->
         <receiver

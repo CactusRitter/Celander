@@ -662,4 +662,9 @@
         <item quantity="one">and %d more</item>
         <item quantity="other">and %d more</item>
     </plurals>
+
+    <!-- Tasks that remind at a place -->
+    <string name="task_place_blocked">This device won’t remind you there: it isn’t allowed to use its location all the time.</string>
+    <string name="task_place_allow">Allow</string>
+    <string name="task_place_in_google">The place is saved in the task’s note in your Google account.</string>
 </resources>

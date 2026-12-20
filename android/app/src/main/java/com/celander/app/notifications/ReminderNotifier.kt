@@ -65,13 +65,17 @@ class ReminderNotifier @Inject constructor(
         post(reminder, CHANNEL_EVENTS, occurrence.title.ifBlank { context.getString(R.string.untitled) }, text, occurrence.colorKey, NotificationCompat.CATEGORY_EVENT)
     }
 
-    fun showTask(reminder: DueReminder, item: TaskItem, formats: Formats, today: LocalDate) {
+    fun showTask(reminder: DueReminder, item: TaskItem, formats: Formats, today: LocalDate, atPlace: Boolean = false) {
         val task = item.task
         val due = task.dueDate?.let { date ->
             val day = dayLabel(date, today, formats)
             context.getString(R.string.notification_task_due, if (task.dueTime != null) day + ", " + task.dueTime.format(formats.time) else day)
-        }.orEmpty()
-        post(reminder, CHANNEL_TASKS, task.title.ifBlank { context.getString(R.string.untitled) }, due, item.colorKey, NotificationCompat.CATEGORY_REMINDER)
+        }
+        val place = task.place?.takeIf { atPlace }?.let {
+            context.getString(if (it.leave) com.ce.kit.R.string.kit_place_chip_leave else com.ce.kit.R.string.kit_place_chip_arrive, it.name)
+        }
+        val text = listOfNotNull(place, due).joinToString(" · ")
+        post(reminder, CHANNEL_TASKS, task.title.ifBlank { context.getString(R.string.untitled) }, text, item.colorKey, NotificationCompat.CATEGORY_REMINDER)
     }
 
     fun cancel(key: String) = manager.cancel(notificationId(key))

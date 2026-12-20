@@ -6,6 +6,7 @@ import com.celander.app.calendar.EditorRequest
 import com.celander.app.core.database.toModel
 import com.celander.app.core.ical.LocalDataIcs
 import com.celander.app.core.model.Task
+import com.celander.app.core.model.TaskPlace
 import com.celander.app.event.EditorViewModel
 import com.celander.app.event.PlaceSearch
 import com.celander.app.event.RepeatEnd
@@ -141,6 +142,22 @@ class RepeatingTaskTest {
             ics(other).import(text)
             assertEquals(plants(), other.all().single().copy(id = 0, calendarId = calendarId, createdAt = 0, updatedAt = 0))
         }
+    }
+
+    @Test
+    fun theEditorSetsThePlaceWithoutADate() = runBlocking {
+        val spar = TaskPlace.of("Spar", 47.0707, 15.43819, leave = false)
+        val editor = EditorViewModel(SavedStateHandle(), env.events, env.tasks, env.calendars, env.settings, SeriesEditor(env.events), env.snackbars, env.time, PlaceSearch.None, ImportNotes(env.context, env.db.eventDao()))
+        editor.open(EditorRequest.NewTask(title = "Bread"))
+        withTimeout(5_000) { editor.state.first { it.draft != null } }
+        editor.setPlace(spar)
+        editor.save()
+        withTimeout(5_000) { editor.outcomes.first() }
+        val bread = env.all().single()
+        assertEquals(spar, bread.place)
+        assertNull(bread.dueDate)
+        assertEquals("", bread.note)
+        assertEquals(listOf(spar), env.tasks.places.first())
     }
 
     /** A device with its own database and sync, against the shared fake Google. */
