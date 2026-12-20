@@ -1,5 +1,8 @@
 package com.celander.app.calendar.day
 
+import com.ce.kit.ui.CeReveal
+import com.ce.kit.ui.LocalMotion
+import androidx.compose.animation.animateContentSize
 import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.background
 import com.ce.kit.ui.CalendarCheckbox
@@ -555,7 +558,7 @@ private fun AllDayBand(
     val lanes = if (expanded) layout.laneCount else minOf(layout.laneCount, ALL_DAY_VISIBLE)
     val hidden = layout.segments.count { it.lane >= lanes }
     Column(modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(BandLane * lanes)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().animateContentSize(LocalMotion.current.standard()).height(BandLane * lanes)) {
             val column = maxWidth / WeekColumns.DAYS
             layout.segments.filter { it.lane < lanes }.forEach { segment ->
                 val span = segment.endCol - segment.startCol + 1
@@ -633,7 +636,7 @@ private fun AllDayArea(
         Modifier.fillMaxWidth().padding(start = Gutter, end = 12.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        events.take(limit).forEach { occurrence ->
+        events.forEachIndexed { index, occurrence -> CeReveal(index < limit) {
             val color = CalendarColor.fromKey(occurrence.colorKey)
             val time = occurrenceTimeLabel(occurrence, date, formats, zone)
             Row(
@@ -662,9 +665,9 @@ private fun AllDayArea(
                     Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
             }
-        }
-        tasks.take((limit - events.size).coerceAtLeast(0)).forEach { item ->
-            CompactTask(item, now, zone, onOpenTask, onToggleTask)
+        } }
+        tasks.forEachIndexed { index, item ->
+            CeReveal(events.size + index < limit) { CompactTask(item, now, zone, onOpenTask, onToggleTask) }
         }
         if (total > ALL_DAY_VISIBLE) {
             TextAction(

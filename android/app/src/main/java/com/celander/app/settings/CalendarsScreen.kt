@@ -249,7 +249,7 @@ private fun CalendarEditSheet(
                     }
                 },
             )
-            if (nameError) Text(nameRequired, style = MaterialTheme.typography.bodySmall, color = colors.error)
+            com.ce.kit.ui.CeReveal(nameError) { Text(nameRequired, style = MaterialTheme.typography.bodySmall, color = colors.error) }
             FlowRow(Modifier.fillMaxWidth()) {
                 CalendarColor.entries.forEach { option ->
                     ColorSwatch(option.color(), selected = option.key == colorKey, label = stringResource(option.label), onClick = { colorKey = option.key })

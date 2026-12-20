@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Animaciones en lo que aparecía de golpe: «ver más» en los eventos de todo el día, la franja de la semana, cambiar entre cuentas y los diálogos al abrirse.
 - La búsqueda y la pastilla de arriba tienen la misma forma y altura que en las demás apps.
 - Diseño: botones redondos más pequeños y en el mismo sitio en todas las pantallas, Ajustes sin barra y con todas las filas iguales.
 

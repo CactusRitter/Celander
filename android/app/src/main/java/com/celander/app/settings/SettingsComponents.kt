@@ -1,5 +1,15 @@
 package com.celander.app.settings
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.ce.kit.ui.MotionTokens
+import com.ce.kit.ui.LocalMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,6 +89,8 @@ fun SettingsScaffold(
     onSnackbarAction: (SnackbarMessage) -> Unit = {},
     onSnackbarTimeout: (SnackbarMessage) -> Unit = {},
     modalOpen: Boolean = false,
+    /** Which page of this screen shows (an account, the list): another one fades in instead of replacing the rows at once. */
+    page: Any? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
@@ -89,9 +101,20 @@ fun SettingsScaffold(
             val hiddenWhileModal = if (modalOpen) Modifier.clearAndSetSemantics { } else Modifier
             run {
                 Box(Modifier.fillMaxSize().hazeSource(hazeState, zIndex = GlassLayers.CONTENT).then(hiddenWhileModal)) {
+                    val first = remember { page }
+                    val motion = LocalMotion.current
+                    var turned by remember { mutableStateOf(false) }
+                    if (page != first) turned = true
+                    key(page) {
+                    val shown = remember { Animatable(if (turned) 0f else 1f) }
+                    LaunchedEffect(Unit) { shown.animateTo(1f, motion.fade(MotionTokens.LONG)) }
                     LazyColumn(
                         Modifier
                             .fillMaxSize()
+                            .graphicsLayer {
+                                alpha = shown.value
+                                translationY = if (motion.reduced) 0f else (1f - shown.value) * 24.dp.toPx()
+                            }
                             .elastic()
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                         state = listState,
@@ -103,6 +126,7 @@ fun SettingsScaffold(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         content = content,
                     )
+                    }
                 }
             }
             TopScrim(

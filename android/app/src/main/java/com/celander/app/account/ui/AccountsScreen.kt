@@ -109,6 +109,7 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
         onSnackbarAction = viewModel::onSnackbarAction,
         onSnackbarTimeout = viewModel::onSnackbarTimeout,
         modalOpen = removing || subscribing,
+        page = account?.id ?: adding,
         overlay = {
             // The link of a calendar to subscribe to, and what to call it (optional), in the same glass as the other dialogs.
             GlassDialog(
