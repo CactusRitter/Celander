@@ -8,7 +8,7 @@ Rutas relativas a `android/app/src/main/java/com/celander/app/`. Lo compartido: 
 - Búsqueda con rango de fechas y crear desde la búsqueda (search/); atajos de teclado (calendar/KeyboardShortcuts.kt)
 
 ## Eventos y tareas
-- Evento: todo el día, repetición y series, varios recordatorios (event/)
+- Evento: todo el día, repetición y series, varios recordatorios (event/); ficha con `ActionPill` de CeKit abajo (Editar, Duplicar, Compartir, Eliminar) y los detalles desplazándose encima (event/EventDetailSheet.kt)
 - Lugar con sugerencias y abrir en el mapa (event/PlaceSearch.kt); compartir como texto o .ics (event/EventSharing.kt)
 - Tareas por grupos, alta rápida, mostrar hechas (task/); sincronizadas con Google Tasks (task/google/): cada minuto con la app abierta, cada 15 con ella cerrada, y al salir se envía lo pendiente
 - Tareas que se repiten: solo existe la abierta; al marcarla (app, widget o notificación) se crea la siguiente y al deshacer se quita (task/TaskCompletion.kt, core/recurrence/TaskRepeat.kt)

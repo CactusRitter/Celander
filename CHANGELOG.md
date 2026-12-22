@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- La ficha de un evento tiene abajo la misma barra de acciones que un correo de Cemail: Editar, Duplicar, Compartir y Eliminar, siempre a la vista aunque el evento tenga mucho texto.
 
 ## 3.3.1 — 2026-12-20
 - Las tareas de Google pasan antes de un dispositivo a otro: se miran cada minuto con la app abierta (antes, al volver a ella si habían pasado 5 minutos) y cada 15 minutos con ella cerrada (antes, cada hora). Los cambios y borrados salen a los pocos segundos, o en cuanto se sale de la app.

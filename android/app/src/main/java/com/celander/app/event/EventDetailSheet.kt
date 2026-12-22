@@ -8,11 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -59,14 +57,14 @@ import com.celander.app.core.model.EventTiming
 import com.celander.app.core.model.ReadOnlyReason
 import com.celander.app.core.recurrence.SeriesScope
 import com.celander.app.core.ui.Formats
-import com.ce.kit.ui.AccentButton
 import com.celander.app.ui.CalendarColor
 import com.ce.kit.ui.theme.CeTheme
 import com.ce.kit.ui.GlassSheet
 import com.ce.kit.ui.IconRow
 import com.ce.kit.ui.SelectableChip
 import com.celander.app.ui.SkeletonRows
-import com.ce.kit.ui.SoftButton
+import com.ce.kit.ui.glass.ActionPill
+import com.ce.kit.ui.glass.PillAction
 import com.celander.app.ui.color
 import com.ce.kit.ui.rememberGlassSheetController
 import com.ce.kit.ui.springClickable
@@ -168,101 +166,98 @@ private fun DetailContent(
     val firstDay = timing.startDate(zone)
     val lastDay = timing.lastDate(zone)
 
-    Column(
-        Modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            Box(Modifier.size(10.dp).background(calendarColor, CircleShape))
-            Spacer(Modifier.size(8.dp))
-            Text(occurrence.calendar.name, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-        }
-        SelectionContainer {
-            Text(
-                occurrence.title.ifBlank { stringResource(R.string.untitled) },
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.onSurface,
-                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).semantics { heading() },
-            )
-        }
+    // The details scroll; the actions stay below them, always in reach.
+    Column {
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                Box(Modifier.size(10.dp).background(calendarColor, CircleShape))
+                Spacer(Modifier.size(8.dp))
+                Text(occurrence.calendar.name, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+            }
+            SelectionContainer {
+                Text(
+                    occurrence.title.ifBlank { stringResource(R.string.untitled) },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = colors.onSurface,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).semantics { heading() },
+                )
+            }
 
-        IconRow(Icons.Outlined.Schedule) {
-            Column(Modifier.padding(vertical = 4.dp)) {
-                val date = if (firstDay == lastDay) formats.capitalize(firstDay.format(formats.dayLong))
-                else stringResource(R.string.time_range, formats.capitalize(firstDay.format(formats.dayMonthShort)), formats.capitalize(lastDay.format(formats.dayLong)))
-                Text(date, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
-                val time = when (timing) {
-                    is EventTiming.AllDay -> stringResource(R.string.all_day)
-                    is EventTiming.Timed -> stringResource(
-                        R.string.time_range,
-                        timing.start.atZone(zone).format(formats.time),
-                        timing.end.atZone(zone).format(formats.time),
+            IconRow(Icons.Outlined.Schedule) {
+                Column(Modifier.padding(vertical = 4.dp)) {
+                    val date = if (firstDay == lastDay) formats.capitalize(firstDay.format(formats.dayLong))
+                    else stringResource(R.string.time_range, formats.capitalize(firstDay.format(formats.dayMonthShort)), formats.capitalize(lastDay.format(formats.dayLong)))
+                    Text(date, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                    val time = when (timing) {
+                        is EventTiming.AllDay -> stringResource(R.string.all_day)
+                        is EventTiming.Timed -> stringResource(
+                            R.string.time_range,
+                            timing.start.atZone(zone).format(formats.time),
+                            timing.end.atZone(zone).format(formats.time),
+                        )
+                    }
+                    Text(time, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
+            }
+            val rrule = occurrence.event.rrule
+            if (rrule != null) {
+                IconRow(Icons.Outlined.Repeat) {
+                    Text(
+                        RecurrenceText.describe(resources, rrule, occurrence.event.timing, formats, zone),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurface,
+                        modifier = Modifier.padding(vertical = 4.dp),
                     )
                 }
-                Text(time, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
-        }
-        val rrule = occurrence.event.rrule
-        if (rrule != null) {
-            IconRow(Icons.Outlined.Repeat) {
-                Text(
-                    RecurrenceText.describe(resources, rrule, occurrence.event.timing, formats, zone),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurface,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
-        }
-        if (occurrence.location.isNotBlank()) {
-            val openMap = stringResource(R.string.action_open_map)
-            IconRow(
-                Icons.Outlined.Place,
-                modifier = Modifier.springClickable(role = Role.Button, onClickLabel = openMap, shape = RoundedCornerShape(CeRadius.field)) {
-                    if (!openInMaps(context, occurrence.location)) onNoApp(R.string.error_no_maps_app)
-                },
-            ) {
-                Text(occurrence.location, style = MaterialTheme.typography.bodyMedium, color = colors.primary, modifier = Modifier.padding(vertical = 4.dp))
-            }
-        }
-        if (occurrence.description.isNotBlank()) {
-            IconRow(Icons.AutoMirrored.Outlined.Notes) {
-                SelectionContainer {
-                    Text(occurrence.description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.padding(vertical = 8.dp))
+            if (occurrence.location.isNotBlank()) {
+                val openMap = stringResource(R.string.action_open_map)
+                IconRow(
+                    Icons.Outlined.Place,
+                    modifier = Modifier.springClickable(role = Role.Button, onClickLabel = openMap, shape = RoundedCornerShape(CeRadius.field)) {
+                        if (!openInMaps(context, occurrence.location)) onNoApp(R.string.error_no_maps_app)
+                    },
+                ) {
+                    Text(occurrence.location, style = MaterialTheme.typography.bodyMedium, color = colors.primary, modifier = Modifier.padding(vertical = 4.dp))
                 }
             }
-        }
-
-        access.reason?.let { reason ->
-            IconRow(Icons.Outlined.Lock) {
-                Text(
-                    when (reason) {
-                        ReadOnlyReason.CALENDAR -> stringResource(R.string.event_read_only_calendar)
-                        ReadOnlyReason.GUEST -> access.organizer?.let { stringResource(R.string.event_read_only_guest, it) }
-                            ?: stringResource(R.string.event_read_only_guest_plain)
-                        ReadOnlyReason.NO_PERMISSION -> stringResource(R.string.event_read_only_permission)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
+            if (occurrence.description.isNotBlank()) {
+                IconRow(Icons.AutoMirrored.Outlined.Notes) {
+                    SelectionContainer {
+                        Text(occurrence.description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.padding(vertical = 8.dp))
+                    }
+                }
             }
-        }
 
-        Spacer(Modifier.height(16.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (access.canEdit) AccentButton(stringResource(R.string.action_edit), onEdit, icon = Icons.Outlined.Edit)
-            SoftButton(stringResource(R.string.action_duplicate), onDuplicate, icon = Icons.Outlined.ContentCopy)
-            SoftButton(stringResource(R.string.action_share), onClick = { shareOpen = !shareOpen }, icon = Icons.Outlined.Share)
-            if (access.canDelete) SoftButton(stringResource(R.string.action_delete), onDelete, icon = Icons.Outlined.Delete, contentColor = colors.error)
+            access.reason?.let { reason ->
+                IconRow(Icons.Outlined.Lock) {
+                    Text(
+                        when (reason) {
+                            ReadOnlyReason.CALENDAR -> stringResource(R.string.event_read_only_calendar)
+                            ReadOnlyReason.GUEST -> access.organizer?.let { stringResource(R.string.event_read_only_guest, it) }
+                                ?: stringResource(R.string.event_read_only_guest_plain)
+                            ReadOnlyReason.NO_PERMISSION -> stringResource(R.string.event_read_only_permission)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
+            }
+
         }
         AnimatedVisibility(
             shareOpen,
             enter = LocalMotion.current.expandIn(),
             exit = LocalMotion.current.shrinkOut(),
         ) {
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SelectableChip(stringResource(R.string.share_as_text), selected = false, onClick = {
                     EventSharing.shareText(context, occurrence, formats, zone)
                 })
@@ -270,6 +265,12 @@ private fun DetailContent(
                     scope.launch { EventSharing.shareIcs(context, occurrence, exceptions) }
                 })
             }
+        }
+        ActionPill(Modifier.padding(horizontal = 12.dp).padding(top = 4.dp, bottom = 12.dp)) {
+            if (access.canEdit) PillAction(Icons.Outlined.Edit, stringResource(R.string.action_edit), onEdit)
+            PillAction(Icons.Outlined.ContentCopy, stringResource(R.string.action_duplicate), onDuplicate)
+            PillAction(Icons.Outlined.Share, stringResource(R.string.action_share), { shareOpen = !shareOpen }, selected = shareOpen)
+            if (access.canDelete) PillAction(Icons.Outlined.Delete, stringResource(R.string.action_delete), onDelete, danger = true)
         }
     }
 }
