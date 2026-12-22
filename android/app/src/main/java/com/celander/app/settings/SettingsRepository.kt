@@ -179,7 +179,8 @@ class SettingsRepository @Inject constructor(
         val root = runCatching { JSONObject(text) }.getOrNull() ?: return false
         if (root.optString("app") != "celander") return false
         val values = root.optJSONObject("settings") ?: return false
-        dataStore.edit { prefs ->
+        try {
+            dataStore.edit { prefs ->
             values.keys().forEach { name ->
                 if (name in PhoneBound) return@forEach
                 val typed = values.optJSONObject(name) ?: return@forEach
@@ -191,6 +192,12 @@ class SettingsRepository @Inject constructor(
                     typed.has("s") -> prefs[stringPreferencesKey(name)] = typed.getString("s")
                 }
             }
+            // A value of another type (a damaged file, or one made to do harm) would stop the app at every start: then nothing is saved.
+            prefs.toSettings()
+            }
+        } catch (e: RuntimeException) {
+            com.ce.kit.log.AppLog.e("backup", "the settings of the backup cannot be read", e)
+            return false
         }
         return true
     }

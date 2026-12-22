@@ -46,7 +46,7 @@ class IcsUrlProvider(
         val events = feed.events.map { ical ->
             // A series and its changed occurrences share the UID; each needs an id of its own.
             val id = if (ical.recurrenceId == null) ical.uid else "${ical.uid}#${ical.recurrenceId}"
-            RemoteEvent(id, etag = null, updated = at, ical = ical.copy(extra = null), reminders = ical.reminders)
+            RemoteEvent(id, etag = null, updated = at, ical = ical.copy(extra = null, rrule = ical.rrule?.takeIf { it.length <= MAX_RULE }), reminders = ical.reminders)
         }
         return EventSyncResult(events, nextToken = null, full = true)
     }
@@ -56,6 +56,8 @@ class IcsUrlProvider(
         val request = Request.Builder().url(normalize(url)).header("Accept", "text/calendar, */*").get().build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IcsFeedException(response.code)
+            // Whoever runs the calendar decides how much it sends (also once unpacked): enough for years of events, and no more.
+            if (response.body?.source()?.request(MAX_BYTES + 1) == true) throw IcsFeedException(0)
             val text = response.body?.string().orEmpty()
             if (!text.contains("BEGIN:VCALENDAR", ignoreCase = true)) throw IcsFeedException(0)
             IcsParser.parseCalendar(text)
@@ -63,6 +65,10 @@ class IcsUrlProvider(
     }
 
     companion object {
+        private const val MAX_BYTES = 10L * 1024 * 1024
+        /** A rule longer than this is no rule a person made. */
+        private const val MAX_RULE = 500
+
         /** The address as OkHttp wants it: `webcal://` and `webcals://` are `https://`. */
         fun normalize(url: String): String {
             val trimmed = url.trim()

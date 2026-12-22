@@ -116,7 +116,10 @@ class PushManager @Inject constructor(
     private val unsupported get() = PushUnsupported(prefs)
 
     /** The account signed in again: the calendars Google refused to watch are asked once more at the next [sync]. */
-    fun reconsider(email: String) = unsupported.forget(email)
+    fun reconsider(email: String) {
+        unsupported.forget(email)
+        prefs.edit().remove("told").apply()
+    }
 
     /** Follows the switch and the accounts: every change runs [sync], and the daily renewal exists only while it is on. */
     fun start(scope: CoroutineScope) {
@@ -146,23 +149,31 @@ class PushManager @Inject constructor(
     /**
      * Safe to call as often as wanted. With [enabled] every Google calendar gets a watch channel and every Microsoft
      * account a subscription (kept while they have more than two days left), and the relay learns where to send the
-     * wake-ups; without it everything is stopped and forgotten. True when nothing needs a second try.
+     * wake-ups; without it everything is stopped and forgotten. True when nothing needs a second try. What was told less than
+     * a day ago and has not changed is left alone (the app starts many times a day), unless [force].
      */
-    suspend fun sync(enabled: Boolean): Boolean = lock.withLock {
+    suspend fun sync(enabled: Boolean, force: Boolean = false): Boolean = lock.withLock {
         withContext(Dispatchers.IO) {
             if (!Push.available) return@withContext true
             Push.initFirebase(context)
             val connected = dao.accounts().filter { it.type == AccountType.GOOGLE.name || it.type == AccountType.MICROSOFT.name }
+            val token = fcmToken() ?: return@withContext false
+            val now = System.currentTimeMillis()
+            val wanted = (listOf(enabled.toString(), token) + connected.flatMap { a -> listOf(a.identifier) + dao.remoteCalendars(a.id).map { it.remoteId }.sorted() }).hashCode()
+            if (!force && prefs.getInt("told", 0) == wanted && now - prefs.getLong("toldAt", 0L) in 0 until TOLD_MILLIS) return@withContext true
             val saved = loadState()
             val previous = saved.keys.toList()
             var ok = true
             val relayAccounts = JSONArray()
+            // The relay only adds this phone to an account with the proof that it is ours.
+            val proofs = JSONArray()
             val newState = JSONObject()
             // Accounts that are gone: their channels and subscriptions simply run out (the relay ignores them).
             for (account in connected) {
                 val email = account.identifier.lowercase()
                 val before = saved[email]
                 try {
+                    val proof = if (enabled) tokens.idToken(account) ?: throw IOException("the account needs signing in again") else null
                     val entry = when (AccountType.valueOf(account.type)) {
                         AccountType.GOOGLE -> googleSetup(account, before, enabled)
                         else -> microsoftSetup(account, before, enabled)
@@ -170,6 +181,7 @@ class PushManager @Inject constructor(
                     if (enabled && entry != null) {
                         newState.put(email, entry.state)
                         relayAccounts.put(entry.relay.put("email", email))
+                        proofs.put(proof)
                     }
                 } catch (e: Exception) {
                     ok = false
@@ -178,15 +190,15 @@ class PushManager @Inject constructor(
                     AppLog.e("push", "...${account.id} ${account.type} could not be set up", e)
                 }
             }
-            val token = fcmToken() ?: return@withContext false
             val registered = if (enabled && relayAccounts.length() > 0) {
-                post("/cal/register", JSONObject().put("token", token).put("accounts", relayAccounts).put("previous", JSONArray(previous.filter { p -> connected.none { it.identifier.equals(p, true) } })))
+                post("/cal/register", JSONObject().put("token", token).put("proofs", proofs).put("accounts", relayAccounts).put("previous", JSONArray(previous.filter { p -> connected.none { it.identifier.equals(p, true) } })))
             } else if (previous.isNotEmpty()) {
                 post("/cal/unregister", JSONObject().put("token", token).put("emails", JSONArray(previous)))
             } else {
                 true
             }
             if (registered) saveState(newState) else ok = false
+            if (ok) prefs.edit().putInt("told", wanted).putLong("toldAt", now).apply() else prefs.edit().remove("told").apply()
             ok
         }
     }
@@ -358,6 +370,7 @@ class PushManager @Inject constructor(
                 val saved = loadState()
                 val gone = dao.accounts().filter { it.id in accountIds && (it.type == AccountType.GOOGLE.name || it.type == AccountType.MICROSOFT.name) }
                 val emails = mutableListOf<String>()
+                prefs.edit().remove("told").apply()
                 for (account in gone) {
                     val email = account.identifier.lowercase()
                     unsupported.forget(email)
@@ -387,6 +400,8 @@ class PushManager @Inject constructor(
         const val GRAPH = "https://graph.microsoft.com/v1.0/me/"
         const val DAY_MILLIS = 24L * 60 * 60 * 1000
         const val RENEW_MARGIN_MILLIS = 2 * DAY_MILLIS
+        /** How long what was told to the relay is good for (a Microsoft subscription lasts under three days). */
+        const val TOLD_MILLIS = 20L * 60 * 60 * 1000
         /** A little under the three days Graph allows for event subscriptions. */
         const val SUBSCRIPTION_MINUTES = 4200L
     }
@@ -456,7 +471,7 @@ class PushSyncWorker(context: Context, params: WorkerParameters) : CoroutineWork
 class PushRenewWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val push = EntryPointAccessors.fromApplication(applicationContext, PushEntryPoint::class.java).push()
-        return if (push.sync(true)) Result.success() else Result.retry()
+        return if (push.sync(true, force = true)) Result.success() else Result.retry()
     }
 
     companion object {

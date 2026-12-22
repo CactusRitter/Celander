@@ -62,6 +62,29 @@ class IcsUrlProviderTest {
     }
 
     @Test
+    fun aFeedThatNeverEndsIsRefusedAndAMonstrousRuleIsLeftOut() = runBlocking {
+        // 40 MB that travel as a few KB: what counts is what comes out.
+        val zipped = okio.Buffer()
+        java.util.zip.GZIPOutputStream(zipped.outputStream()).use { out ->
+            out.write("BEGIN:VCALENDAR\r\n".toByteArray())
+            repeat(40) { out.write(ByteArray(1024 * 1024) { 65 }) }
+        }
+        server.enqueue(MockResponse().setHeader("Content-Encoding", "gzip").setBody(zipped))
+        try {
+            provider.fetch(server.url("/huge").toString())
+            fail("too big")
+        } catch (e: IcsFeedException) {
+            assertEquals(0, e.code)
+        }
+        server.enqueue(MockResponse().setBody(feed.replace("RRULE:FREQ=WEEKLY", "RRULE:FREQ=WEEKLY;BYMONTHDAY=" + "1,".repeat(400) + "1")))
+        val url = server.url("/rule").toString()
+        val account = AccountEntity(id = 1, type = "ICS_URL", identifier = url, displayName = "x", createdAt = 1)
+        val events = provider.syncEvents(account, RemoteCalendarEntity(calendarId = 2, accountId = 1, remoteId = url, accessRole = "READER", syncToken = null, timeZone = null)).events
+        assertEquals(3, events.size)
+        assertEquals(null, events[1].ical!!.rrule)
+    }
+
+    @Test
     fun webcalLinksAreHttps() {
         assertEquals("https://example.com/a.ics", IcsUrlProvider.normalize(" webcal://example.com/a.ics "))
         assertEquals("https://example.com/a.ics", IcsUrlProvider.normalize("webcals://example.com/a.ics"))
