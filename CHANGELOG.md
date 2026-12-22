@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+
+## 3.4.1 — 2026-12-22
 - Cambiar o borrar un evento justo mientras se está enviando ya no pierde el cambio: se envía después.
 - Si se corta la conexión al crear un evento, ya no aparece dos veces.
 - Los eventos de todo el día con el aviso «El mismo día a las 9:00» (y los avisos de más de cuatro semanas) ya llegan a Google; antes se quedaban solo en el móvil. El aviso llega también a los demás dispositivos.

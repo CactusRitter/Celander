@@ -1,3 +1,12 @@
+## 3.4.1
+- Cambiar o borrar un evento mientras se envía a tu cuenta ya no pierde el cambio, y un evento ya no se crea dos veces si se corta la conexión.
+- «Deshacer» un borrado devuelve el mismo evento, con sus invitados y su videollamada. Antes creaba una copia.
+- Los eventos de todo el día con aviso a las 9:00 del mismo día ya llegan a Google.
+- Si una cuenta no acepta un cambio, o tienes que volver a iniciar sesión, Celander te lo dice.
+- Festivos, cumpleaños y otros calendarios de solo lectura ya no ofrecen Editar ni Eliminar.
+- Cambiar un evento a otro calendario de la cuenta funciona, y los recordatorios son más puntuales en móviles que retrasan las alarmas.
+- Las tareas «al salir de un lugar» ya no avisan porque la ubicación dé un salto.
+
 ## 3.4.0
 - La ficha de un evento tiene abajo una barra con sus acciones: Editar, Duplicar, Compartir y Eliminar, siempre a la vista.
 

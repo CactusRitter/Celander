@@ -1,3 +1,12 @@
+## 3.4.1
+- Changing or deleting an event while it is being sent to your account no longer loses the change, and an event is no longer created twice when the connection drops.
+- Undoing a deletion brings back the same event, with its guests and its video call. Before, it made a copy.
+- All-day events with a reminder at 9:00 on the same day now reach Google.
+- If an account does not accept a change, or you have to sign in again, Celander tells you.
+- Holidays, birthdays and other read-only calendars no longer offer Edit or Delete.
+- Moving an event to another calendar of the account works, and reminders are more punctual on phones that delay alarms.
+- Tasks for “when leaving a place” no longer go off because the location jumped.
+
 ## 3.4.0
 - An event has a bar at the bottom with its actions: Edit, Duplicate, Share and Delete, always in sight.
 
