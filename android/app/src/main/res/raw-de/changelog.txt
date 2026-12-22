@@ -1,3 +1,8 @@
+## 3.4.2
+- Sicherheit: Sofortige Änderungen gehen nur an Handys, die nachweisen, dass ihnen das Konto gehört. Aktualisiere Celander auf allen deinen Geräten: Frühere Versionen bekommen bis dahin keine sofortigen Änderungen (sie synchronisieren weiterhin jede Viertelstunde).
+- Ein abonnierter Kalender, der eine riesige Datei schickt, bremst die anderen nicht mehr aus.
+- Updates werden vor der Installation geprüft, und eine beschädigte Sicherung kann Celander nicht mehr am Starten hindern.
+
 ## 3.4.1
 - Änderst oder löschst du einen Termin, während er an dein Konto gesendet wird, geht die Änderung nicht mehr verloren, und bei einem Verbindungsabbruch entsteht kein doppelter Termin mehr.
 - „Rückgängig“ nach dem Löschen bringt denselben Termin zurück, mit Gästen und Videoanruf. Bisher entstand eine Kopie.

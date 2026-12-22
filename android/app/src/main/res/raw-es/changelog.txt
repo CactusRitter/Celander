@@ -1,3 +1,8 @@
+## 3.4.2
+- Seguridad: los cambios al instante solo llegan a móviles que demuestran que la cuenta es suya. Actualiza Celander en todos tus dispositivos: las versiones anteriores no reciben cambios al instante hasta que lo hagas (siguen sincronizando cada cuarto de hora).
+- Un calendario suscrito que manda un archivo gigante ya no frena a los demás.
+- Las actualizaciones se comprueban antes de instalarse, y una copia dañada ya no impide que Celander arranque.
+
 ## 3.4.1
 - Cambiar o borrar un evento mientras se envía a tu cuenta ya no pierde el cambio, y un evento ya no se crea dos veces si se corta la conexión.
 - «Deshacer» un borrado devuelve el mismo evento, con sus invitados y su videollamada. Antes creaba una copia.

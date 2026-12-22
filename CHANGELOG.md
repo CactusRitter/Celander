@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+
+## 3.4.2 — 2026-12-22
 - Avisos instantáneos: el servidor solo apunta un móvil a un calendario si Google o Microsoft confirman que la cuenta es suya (antes bastaba con conocer la dirección). Las versiones anteriores dejan de recibir cambios al instante hasta que se actualizan. Se registran una vez al día y no en cada arranque.
 - Suscripciones: un calendario que manda un archivo gigante ya no agota la memoria ni frena a los demás (tope de 10 MB).
 - Actualizaciones: antes de abrir el instalador se comprueba que el archivo es una versión más nueva de esta misma app, con su firma. Si no, se borra.

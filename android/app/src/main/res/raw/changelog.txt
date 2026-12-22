@@ -1,3 +1,8 @@
+## 3.4.2
+- Security: instant changes only go to phones that prove the account is theirs. Update Celander on all your devices: earlier versions get no instant changes until you do (they still sync every quarter of an hour).
+- A subscribed calendar that sends a huge file can no longer hold back the others.
+- Updates are checked before they are installed, and a damaged backup can no longer stop Celander from starting.
+
 ## 3.4.1
 - Changing or deleting an event while it is being sent to your account no longer loses the change, and an event is no longer created twice when the connection drops.
 - Undoing a deletion brings back the same event, with its guests and its video call. Before, it made a copy.
