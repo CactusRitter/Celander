@@ -1,3 +1,8 @@
+## 3.5.0
+- Die Einstellungen haben dieselben Symbole und Wörter wie in den anderen Ce-Apps, ihre Knöpfe sind gut zu erkennen, und lange Seiten reichen bis ganz nach unten.
+- Der Menüknopf ist an derselben Stelle wie der Zurück-Knopf der Einstellungen.
+- Tablet: Die Aktionen eines Termins bleiben in der Mitte zusammen.
+
 ## 3.4.2
 - Sicherheit: Sofortige Änderungen gehen nur an Handys, die nachweisen, dass ihnen das Konto gehört. Aktualisiere Celander auf allen deinen Geräten: Frühere Versionen bekommen bis dahin keine sofortigen Änderungen (sie synchronisieren weiterhin jede Viertelstunde).
 - Ein abonnierter Kalender, der eine riesige Datei schickt, bremst die anderen nicht mehr aus.

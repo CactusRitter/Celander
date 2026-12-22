@@ -1,3 +1,8 @@
+## 3.5.0
+- Los Ajustes tienen los mismos iconos y palabras que en las otras apps Ce, sus botones se distinguen bien y las páginas largas llegan hasta abajo.
+- El botón del menú está en el mismo sitio que el de volver de los Ajustes.
+- Tableta: las acciones de un evento se quedan juntas en el centro.
+
 ## 3.4.2
 - Seguridad: los cambios al instante solo llegan a móviles que demuestran que la cuenta es suya. Actualiza Celander en todos tus dispositivos: las versiones anteriores no reciben cambios al instante hasta que lo hagas (siguen sincronizando cada cuarto de hora).
 - Un calendario suscrito que manda un archivo gigante ya no frena a los demás.

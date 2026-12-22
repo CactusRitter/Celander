@@ -1,3 +1,8 @@
+## 3.5.0
+- Settings have the same icons and words as in the other Ce apps, their buttons are easy to tell apart, and long pages reach the bottom of the screen.
+- The menu button is in the same place as the back button of Settings.
+- Tablet: the actions of an event stay together in the middle.
+
 ## 3.4.2
 - Security: instant changes only go to phones that prove the account is theirs. Update Celander on all your devices: earlier versions get no instant changes until you do (they still sync every quarter of an hour).
 - A subscribed calendar that sends a huge file can no longer hold back the others.
