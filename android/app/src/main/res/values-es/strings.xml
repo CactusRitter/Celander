@@ -596,6 +596,16 @@
     <string name="accounts_last_sync">Última sincronización: %1$s</string>
     <string name="accounts_needs_sign_in">Inicia sesión de nuevo para seguir sincronizando</string>
     <string name="accounts_error">La última sincronización falló. Se volverá a intentar más tarde.</string>
+    <string name="accounts_problem_sign_in">%1$s: inicia sesión de nuevo para seguir sincronizando</string>
+    <plurals name="accounts_refused">
+        <item quantity="one">%d cambio no se ha podido guardar en la cuenta</item>
+        <item quantity="many">%d cambios no se han podido guardar en la cuenta</item>
+        <item quantity="other">%d cambios no se han podido guardar en la cuenta</item>
+    </plurals>
+    <string name="accounts_refused_title">Solo en este dispositivo</string>
+    <string name="accounts_refused_deleted">(evento borrado)</string>
+    <string name="accounts_refused_discard">Volver a lo que hay en la cuenta</string>
+    <string name="accounts_refused_discard_message">Estos eventos vuelven a estar como en la cuenta. Los que solo existen en este dispositivo se quedan.</string>
     <string name="accounts_sync_now">Sincronizar ahora</string>
     <string name="accounts_sign_in_again">Iniciar sesión de nuevo</string>
     <string name="accounts_remove">Quitar cuenta</string>

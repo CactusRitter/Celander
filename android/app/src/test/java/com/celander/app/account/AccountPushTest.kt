@@ -49,7 +49,7 @@ class AccountPushTest {
 
         override suspend fun syncEvents(account: AccountEntity, calendar: RemoteCalendarEntity) = EventSyncResult(emptyList(), "T", full = false)
 
-        override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>): RemoteWrite {
+        override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>, key: String): RemoteWrite {
             log += "create"
             created += master
             return RemoteWrite("r${++counter}", "uid-r$counter@g", "etag-$counter", 10)

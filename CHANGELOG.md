@@ -3,6 +3,20 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Cambiar o borrar un evento justo mientras se está enviando ya no pierde el cambio: se envía después.
+- Si se corta la conexión al crear un evento, ya no aparece dos veces.
+- Los eventos de todo el día con el aviso «El mismo día a las 9:00» (y los avisos de más de cuatro semanas) ya llegan a Google; antes se quedaban solo en el móvil. El aviso llega también a los demás dispositivos.
+- Si una cuenta no acepta un cambio, o hay que volver a iniciar sesión, Celander lo dice al abrirlo. En la página de la cuenta se ve qué falta por guardar, con «Reintentar» y «Volver a lo que hay en la cuenta». Un cambio que la cuenta no acepta ya no tapa lo que pasa después con ese evento.
+- Un calendario o una suscripción que falla ya no frena a los demás.
+- Festivos, cumpleaños, suscripciones y otros calendarios de solo lectura: sus eventos ya no ofrecen Editar ni Eliminar. Los que se borraron por error vuelven a aparecer.
+- «Este y siguientes» en una serie con fechas cambiadas una a una ya no hace reaparecer fechas borradas.
+- «Deshacer» un borrado devuelve el mismo evento, con sus invitados y su videollamada (antes se creaba una copia en la cuenta, y a veces quedaban los dos): el borrado espera a que «Deshacer» desaparezca.
+- Cambiar un evento a otro calendario de la cuenta funciona (antes volvía solo al anterior), y el color propio de un evento ya no se pierde al sincronizar.
+- Las tareas que se repiten siguen también cuando se marcan en Google Tasks o en Google Calendar.
+- Tareas que avisan al salir de un lugar: la salida se comprueba antes de avisar, así que un salto de la ubicación ya no da un aviso falso ni tapa el de verdad.
+- Copia de seguridad: guarda todos los avisos de cada evento y los colores, y al restaurar vuelven todas las tareas aunque se llamen igual.
+- Recordatorios más puntuales en móviles que retrasan las alarmas (OPPO): si la alarma suena antes de tiempo, los últimos minutos se programan como un despertador; durante ese rato puede verse el icono de alarma arriba.
+- Diagnóstico: el registro dice qué cambió en cada calendario al sincronizar y qué eventos no se pudieron enviar, con el motivo.
 
 ## 3.4.0 — 2026-12-22
 - La ficha de un evento tiene abajo la misma barra de acciones que un correo de Cemail: Editar, Duplicar, Compartir y Eliminar, siempre a la vista aunque el evento tenga mucho texto.

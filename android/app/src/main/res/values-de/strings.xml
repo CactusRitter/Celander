@@ -568,6 +568,15 @@
     <string name="accounts_last_sync">Zuletzt synchronisiert: %1$s</string>
     <string name="accounts_needs_sign_in">Melde dich erneut an, um weiter zu synchronisieren</string>
     <string name="accounts_error">Die letzte Synchronisierung ist fehlgeschlagen. Sie wird später erneut versucht.</string>
+    <string name="accounts_problem_sign_in">%1$s: Melde dich erneut an, um weiter zu synchronisieren</string>
+    <plurals name="accounts_refused">
+        <item quantity="one">%d Änderung konnte nicht im Konto gespeichert werden</item>
+        <item quantity="other">%d Änderungen konnten nicht im Konto gespeichert werden</item>
+    </plurals>
+    <string name="accounts_refused_title">Nur auf diesem Gerät</string>
+    <string name="accounts_refused_deleted">(gelöschter Termin)</string>
+    <string name="accounts_refused_discard">Zum Stand im Konto zurückkehren</string>
+    <string name="accounts_refused_discard_message">Diese Termine sind dann wieder so, wie sie im Konto stehen. Termine, die es nur auf diesem Gerät gibt, bleiben.</string>
     <string name="accounts_sync_now">Jetzt synchronisieren</string>
     <string name="accounts_sign_in_again">Erneut anmelden</string>
     <string name="accounts_remove">Konto entfernen</string>

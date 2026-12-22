@@ -31,7 +31,8 @@ class AccountSyncTest {
 
     private class FakeProvider : CalendarProvider {
         override val type = AccountType.GOOGLE
-        override val capabilities = ProviderCapabilities(canWrite = false, maxReminders = null, hasCalendarList = true)
+        // Sending fails here, so what is changed stays pending.
+        override val capabilities = ProviderCapabilities(canWrite = true, maxReminders = null, hasCalendarList = true)
         var calendars = listOf(
             RemoteCalendar("primary", "Mine", "#16a765", AccessRole.OWNER, isPrimary = true, selected = true, defaultReminders = listOf(10), timeZone = "Europe/Berlin"),
         )
@@ -86,7 +87,7 @@ class AccountSyncTest {
     @Test
     fun theFirstSyncCreatesTheCalendarWithItsEventsRemindersAndToken() = runBlocking {
         provider.batches += batch(single("1", "Dentist"), full = true, token = "T1")
-        assertEquals(SyncOutcome.Done, sync.sync(accountId))
+        assertEquals(SyncOutcome.Done(), sync.sync(accountId))
         val calendar = db.calendarDao().getById(calendarId())!!
         assertEquals("Mine", calendar.name)
         assertEquals("ACCOUNT", calendar.source)

@@ -17,6 +17,7 @@ import com.celander.app.core.model.CalendarSource
 import com.celander.app.core.time.TimeSource
 import com.celander.app.ui.CalendarColor
 import com.celander.app.settings.SettingsRepository
+import com.celander.app.task.TaskCompletion
 import java.io.IOException
 import java.time.LocalDate
 import javax.inject.Inject
@@ -24,6 +25,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
+import kotlin.math.abs
 
 /** What a sync run achieved; the worker turns it into a WorkManager result. */
 sealed interface SyncOutcome {
@@ -232,6 +234,8 @@ class GoogleTasksSync @Inject constructor(
         val full = list.watermark == null || now - list.lastFullSyncAt > FULL_PULL_INTERVAL
         val since = if (full) null else list.watermark?.minus(OVERLAP)
         val deletions = mutableListOf<Pair<String, String>>()
+        val checked = mutableListOf<GTask>()
+        val gone = mutableListOf<TaskFields>()
         val seen = mutableSetOf<String>()
         var watermark = list.watermark
         var page: String? = null
@@ -240,10 +244,18 @@ class GoogleTasksSync @Inject constructor(
             for (item in result.items) {
                 seen += item.id
                 item.updated?.let(GoogleTaskMapper::parseTime)?.let { watermark = maxOf(watermark ?: it, it) }
-                if (item.deleted) deletions += list.remoteId to item.id else db.withTransaction { applyItem(list, item) }
+                when {
+                    item.deleted -> {
+                        deletions += list.remoteId to item.id
+                        gone += GoogleTaskMapper.fields(item)
+                    }
+                    checksRepeating(item) -> checked += item
+                    else -> db.withTransaction { applyItem(list, item) }
+                }
             }
             page = result.nextPageToken
         } while (page != null)
+        checked.forEach { applyChecked(list, it, gone) }
         if (full) {
             dao.linksForList(list.remoteId).mapNotNull { it.remoteId }.filter { it !in seen }.forEach { deletions += list.remoteId to it }
         }
@@ -251,6 +263,33 @@ class GoogleTasksSync @Inject constructor(
             dao.upsertList(current.copy(watermark = watermark, lastFullSyncAt = if (full) now else current.lastFullSyncAt))
         }
         return deletions
+    }
+
+    /** Whether [item] says that a repeating task was checked off, or on again, at Google or on another device. */
+    private suspend fun checksRepeating(item: GTask): Boolean {
+        val task = dao.linkByRemoteId(item.id)?.let { taskDao.getById(it.taskId) } ?: return false
+        return task.done != (item.status == GoogleTaskMapper.STATUS_DONE) && TaskLine.split(task.note).second?.rrule != null
+    }
+
+    /**
+     * Applies such an [item]. Google's own apps know nothing of the repetition, so the next task is made here, unless another
+     * device with Celander did that: all other changes of the list are here by now, and [gone] are the tasks deleted there.
+     * That device may be sending it right now, so as long as it is missing, a fresh change is left for the next pull, which asks
+     * for the last minutes again.
+     */
+    private suspend fun applyChecked(list: GoogleTaskListEntity, item: GTask, gone: List<TaskFields>) {
+        val updated = item.updated?.let(GoogleTaskMapper::parseTime) ?: 0
+        val fields = GoogleTaskMapper.fields(item)
+        val completedAt = fields.completedAt ?: updated
+        db.withTransaction {
+            val before = dao.linkByRemoteId(item.id)?.let { taskDao.getById(it.taskId) } ?: return@withTransaction
+            val others = taskDao.getForCalendar(list.calendarId).filter { it.id != before.id }.map { it.fields() } + gone
+            if (fields.done && abs(now() - updated) < SETTLE && TaskCompletion.lacksNext(time, before, completedAt, others)) return@withTransaction
+            applyItem(list, item)
+            val after = taskDao.getById(before.id) ?: return@withTransaction
+            if (after.done == before.done) return@withTransaction
+            TaskCompletion.followUp(db, time, before.copy(calendarId = after.calendarId), after.done, if (after.done) completedAt else before.completedAt, others)
+        }
     }
 
     private suspend fun applyItem(list: GoogleTaskListEntity, item: GTask) {
@@ -510,6 +549,9 @@ class GoogleTasksSync @Inject constructor(
         /** Completed tasks that Google already hides are not imported after this. */
         const val OLD_COMPLETED = 30 * 24 * 60 * 60 * 1000L
         private const val PUSH_PASSES = 3
+
+        /** How long after a repeating task was checked off elsewhere its next one is not made here yet. Well below [OVERLAP]. */
+        const val SETTLE = 30_000L
     }
 }
 

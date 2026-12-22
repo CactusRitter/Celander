@@ -46,7 +46,7 @@ class IcsUrlProvider(
         val events = feed.events.map { ical ->
             // A series and its changed occurrences share the UID; each needs an id of its own.
             val id = if (ical.recurrenceId == null) ical.uid else "${ical.uid}#${ical.recurrenceId}"
-            RemoteEvent(id, etag = null, updated = at, ical = ical.copy(extra = null), reminders = listOfNotNull(ical.reminderMinutes))
+            RemoteEvent(id, etag = null, updated = at, ical = ical.copy(extra = null), reminders = ical.reminders)
         }
         return EventSyncResult(events, nextToken = null, full = true)
     }

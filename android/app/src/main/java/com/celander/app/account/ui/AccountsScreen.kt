@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,7 @@ import com.celander.app.R
 import com.celander.app.core.database.AccountEntity
 import com.celander.app.core.model.AccountStatus
 import com.celander.app.core.model.AccountType
+import com.celander.app.core.model.SyncState
 import com.celander.app.settings.SettingsScaffold
 import com.ce.kit.ui.settings.BigRow
 import com.ce.kit.ui.GlassDialog
@@ -85,6 +87,9 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
     }
     var selected by rememberSaveable { mutableStateOf<Long?>(null) }
     var removing by rememberSaveable { mutableStateOf(false) }
+    var discarding by rememberSaveable { mutableStateOf(false) }
+    val refusedChanges by viewModel.refusedChanges.collectAsStateWithLifecycle()
+    val refusedTitle = stringResource(R.string.accounts_refused_title)
     var subscribing by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
     var subscriptionUrl by rememberSaveable { mutableStateOf("") }
@@ -108,7 +113,7 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
         snackbar = snackbar,
         onSnackbarAction = viewModel::onSnackbarAction,
         onSnackbarTimeout = viewModel::onSnackbarTimeout,
-        modalOpen = removing || subscribing,
+        modalOpen = removing || subscribing || discarding,
         page = account?.id ?: adding,
         overlay = {
             // The link of a calendar to subscribe to, and what to call it (optional), in the same glass as the other dialogs.
@@ -144,6 +149,18 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
                     )
                 }
             }
+            GlassDialog(
+                visible = discarding && account != null,
+                title = stringResource(R.string.editor_discard_title),
+                message = stringResource(R.string.accounts_refused_discard_message),
+                confirmLabel = stringResource(R.string.editor_discard),
+                onConfirm = {
+                    discarding = false
+                    account?.let { viewModel.discardRefused(it.id) }
+                },
+                onDismiss = { discarding = false },
+                destructive = true,
+            )
             GlassDialog(
                 visible = removing && account != null,
                 title = stringResource(R.string.accounts_remove_title, account?.identifier.orEmpty()),
@@ -194,6 +211,7 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
                         body = listOfNotNull(
                             stringResource(R.string.accounts_row_body, row.identifier, providerName(row)),
                             if (attention) statusText(row) else null,
+                            refusedChanges[row.id]?.let { pluralStringResource(R.plurals.accounts_refused, it.size, it.size) },
                         ).joinToString("\n"),
                         index = index,
                         onClick = { selected = row.id },
@@ -229,6 +247,23 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
                     SettingsRow(title = stringResource(R.string.accounts_sign_in_again), onClick = { startSignIn(AccountType.valueOf(account.type), account.identifier) })
                 } else {
                     SettingsRow(title = stringResource(R.string.accounts_sync_now), onClick = { viewModel.syncNow(account.id) })
+                }
+            }
+            refusedChanges[account.id]?.let { refused ->
+                settingsGroup(refusedTitle) {
+                    val untitled = stringResource(R.string.untitled)
+                    val deleted = stringResource(R.string.accounts_refused_deleted)
+                    SettingsRow(
+                        title = pluralStringResource(R.plurals.accounts_refused, refused.size, refused.size),
+                        summary = refused.joinToString { change -> change.title?.ifBlank { untitled } ?: deleted },
+                    )
+                    SettingsDivider()
+                    SettingsRow(title = stringResource(R.string.action_retry), onClick = { viewModel.retryRefused(account.id) })
+                    // An event that is only here has no other version to go back to.
+                    if (refused.any { it.syncState != SyncState.NEW.name }) {
+                        SettingsDivider()
+                        SettingsRow(title = stringResource(R.string.accounts_refused_discard), onClick = { discarding = true })
+                    }
                 }
             }
             // Tasks are Google's: a Microsoft account has no such switch.

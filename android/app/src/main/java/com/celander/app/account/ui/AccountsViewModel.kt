@@ -11,6 +11,7 @@ import com.ce.kit.auth.PhotoProvider
 import com.celander.app.account.AddAccountResult
 import com.celander.app.account.BirthdaysResult
 import com.celander.app.core.database.AccountEntity
+import com.celander.app.core.database.RefusedChange
 import com.celander.app.core.model.AccountType
 import com.celander.app.core.ui.SnackbarManager
 import com.celander.app.core.ui.SnackbarMessage
@@ -38,6 +39,18 @@ class AccountsViewModel @Inject constructor(
     private val photos: AccountPhotos,
 ) : ViewModel() {
     val accounts: StateFlow<List<AccountEntity>?> = repository.accounts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The changes made here that the server of each account refused (they are only on this device), by account. */
+    val refusedChanges: StateFlow<Map<Long, List<RefusedChange>>> = repository.refusedChanges.map { list -> list.groupBy { it.accountId } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    fun retryRefused(id: Long) {
+        viewModelScope.launch { repository.retryRefused(id) }
+    }
+
+    fun discardRefused(id: Long) {
+        viewModelScope.launch { repository.discardRefused(id) }
+    }
 
     /** Changes whenever any account picture does. */
     val photoVersion: StateFlow<Int> = photos.version

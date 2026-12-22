@@ -13,6 +13,7 @@ import com.celander.app.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @HiltAndroidApp
@@ -22,6 +23,8 @@ class CelanderApp : Application() {
     @Inject lateinit var notifier: ReminderNotifier
 
     @Inject lateinit var reminders: ReminderScheduler
+
+    @Inject lateinit var db: com.celander.app.core.database.CelanderDatabase
 
     @Inject lateinit var places: TaskPlaces
 
@@ -42,6 +45,12 @@ class CelanderApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.ce.kit.CeKit.init(this, com.ce.kit.CeAppConfig("Celander", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, "CactusRitter/Celander"))
+        com.ce.kit.log.Health.counts = {
+            linkedMapOf(
+                "events" to db.eventDao().observeCount().first(), "exceptions" to db.exceptionDao().getAll().size, "tasks" to db.taskDao().getAll().size,
+                "waiting" to db.accountDao().observePendingCount().first(), "refused" to db.accountDao().observeRefused().first().size,
+            )
+        }
         notifier.ensureChannels()
         // The first calendar is named in the language of the first start.
         scope.launch { calendars.ensureDefault(getString(R.string.default_calendar_name)) }

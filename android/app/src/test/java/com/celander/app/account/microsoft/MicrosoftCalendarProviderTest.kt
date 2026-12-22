@@ -95,13 +95,15 @@ class MicrosoftCalendarProviderTest {
     @Test
     fun aNewEventIsPostedToItsCalendar() = runBlocking {
         server.enqueue(json("""{"id":"N1","iCalUId":"un","@odata.etag":"W/\"e\"","lastModifiedDateTime":"2026-11-17T12:00:00Z"}"""))
-        val write = provider().create(account, calendar, ical(), listOf(10))
+        val write = provider().create(account, calendar, ical(), listOf(10), "ce1")
         assertEquals("N1", write.remoteId)
         assertEquals("un", write.uid)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
         assertEquals("/v1.0/me/calendars/cal1/events", request.path)
-        assertTrue(request.body.readUtf8().contains("\"reminderMinutesBeforeStart\":10"))
+        val body = request.body.readUtf8()
+        assertTrue(body.contains("\"reminderMinutesBeforeStart\":10"))
+        assertTrue(body.contains("\"transactionId\":\"ce1\""))
     }
 
     @Test

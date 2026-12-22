@@ -44,7 +44,7 @@ class IcsEdgeCasesTest {
             END:VCALENDAR
         """.trimIndent()
         val parsed = IcsParser.parse(text).single()
-        assertEquals(-10, parsed.reminderMinutes)
+        assertEquals(listOf(-10), parsed.reminders)
         assertEquals(listOf(0), IcsMapper.fromIcal(listOf(parsed), calendarId = 1).single().first.reminders)
     }
 

@@ -1,5 +1,12 @@
 package com.celander.app.account.google
 
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.Json
+import com.celander.app.core.ical.ICalEvent
+import com.celander.app.account.SyncFailure
+import com.celander.app.account.GoneException
 import com.celander.app.account.NeedsSignInException
 import com.celander.app.core.database.AccountEntity
 import com.celander.app.core.database.RemoteCalendarEntity
@@ -105,6 +112,77 @@ class GoogleCalendarProviderTest {
             provider().listCalendars(account)
             fail("expected NeedsSignInException")
         } catch (_: NeedsSignInException) {
+        }
+    }
+
+    private val ical = ICalEvent(uid = "u", summary = "Dentist", start = 0, end = 3_600_000, allDay = false, timeZone = "UTC")
+
+    private fun body(request: okhttp3.mockwebserver.RecordedRequest) = Json.parseToJsonElement(request.body.readUtf8()) as JsonObject
+
+    private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull
+
+    @Test
+    fun aNewEventAsksForItsIdAndOneThatArrivedBeforeIsWrittenInstead() = runBlocking {
+        server.enqueue(json("""{"id":"ce1","iCalUID":"ce1@google.com","etag":"e"}"""))
+        assertEquals("ce1", provider().create(account, calendar, ical, emptyList(), "ce1").remoteId)
+        val insert = server.takeRequest()
+        assertEquals("POST", insert.method)
+        assertEquals("ce1", body(insert).text("id"))
+
+        server.enqueue(json("""{"error":{"message":"The requested identifier already exists.","errors":[{"reason":"duplicate"}]}}""", code = 409))
+        server.enqueue(json("""{"id":"ce1","iCalUID":"ce1@google.com","etag":"e2"}"""))
+        val write = provider().create(account, calendar, ical, emptyList(), "ce1")
+        assertEquals("ce1", write.remoteId)
+        assertEquals("e2", write.etag)
+        server.takeRequest()
+        val patch = server.takeRequest()
+        assertEquals("PATCH", patch.method)
+        assertTrue(patch.path!!.endsWith("/calendars/primary/events/ce1"))
+        assertEquals("confirmed", body(patch).text("status"))
+    }
+
+    @Test
+    fun aChangeToADeletedEventBringsItBackAndOneThatIsGoneSaysSo() = runBlocking {
+        server.enqueue(json("""{"id":"e1","status":"cancelled","etag":"x"}"""))
+        server.enqueue(json("""{"id":"e1","status":"confirmed","etag":"y"}"""))
+        assertEquals("y", provider().update(account, calendar, "e1", ical, emptyList(), "old").etag)
+        val first = server.takeRequest()
+        assertEquals("old", first.getHeader("If-Match"))
+        assertNull("an ordinary change does not touch the status", body(first).text("status"))
+        assertEquals("confirmed", body(server.takeRequest()).text("status"))
+
+        for (code in listOf(404, 410)) {
+            server.enqueue(json("{}", code = code))
+            try {
+                provider().update(account, calendar, "e1", ical, emptyList(), null)
+                fail("expected GoneException")
+            } catch (_: GoneException) {
+            }
+        }
+    }
+
+    @Test
+    fun anEventIsMovedWithoutMailToItsGuests() = runBlocking {
+        server.enqueue(json("""{"id":"e1","etag":"m"}"""))
+        val target = calendar.copy(calendarId = 6, remoteId = "family@group.calendar.google.com")
+        assertEquals("m", provider().move(account, calendar, "e1", target).etag)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        val url = request.requestUrl!!
+        assertTrue(url.encodedPath.endsWith("/calendars/primary/events/e1/move"))
+        assertEquals("family@group.calendar.google.com", url.queryParameter("destination"))
+        assertEquals("none", url.queryParameter("sendUpdates"))
+    }
+
+    @Test
+    fun anErrorCarriesGooglesReason() = runBlocking {
+        server.enqueue(json("""{"error":{"message":"Rate Limit Exceeded","errors":[{"reason":"rateLimitExceeded"}]}}""", code = 403))
+        try {
+            provider().update(account, calendar, "e1", ical, emptyList(), null)
+            fail("expected CalendarApiException")
+        } catch (e: CalendarApiException) {
+            assertEquals("rateLimitExceeded", e.reason)
+            assertFalse(SyncFailure.isFinal(e))
         }
     }
 }

@@ -78,7 +78,7 @@ class IcsParserTest {
         assertEquals("Europe/Berlin", e.timeZone)
         assertEquals("FREQ=WEEKLY;BYDAY=MO,WE", e.rrule)
         assertEquals(listOf(ZonedDateTime.of(2026, 10, 12, 9, 0, 0, 0, berlin).toInstant().toEpochMilli()), e.exdates)
-        assertEquals(15, e.reminderMinutes)
+        assertEquals(listOf(15), e.reminders)
         assertTrue(e.extra!!.contains("ATTENDEE;CN=\"Doe, Jane\":mailto:jane@example.com"))
     }
 
@@ -129,7 +129,7 @@ class IcsParserTest {
             assertEquals(a.rrule, b.rrule)
             assertEquals(a.exdates, b.exdates)
             assertEquals(a.recurrenceId, b.recurrenceId)
-            assertEquals(a.reminderMinutes, b.reminderMinutes)
+            assertEquals(a.reminders, b.reminders)
             assertEquals(a.cancelled, b.cancelled)
         }
         assertNotNull(reparsed.first().extra)

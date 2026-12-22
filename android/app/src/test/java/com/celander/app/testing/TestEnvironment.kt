@@ -8,6 +8,7 @@ import com.celander.app.calendar.data.SampleDataRepository
 import com.celander.app.core.database.CelanderDatabase
 import com.celander.app.core.ui.SnackbarManager
 import com.celander.app.event.EventRepository
+import com.celander.app.intake.ImportNotes
 import com.celander.app.settings.SettingsRepository
 import com.celander.app.task.TaskRepository
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +29,7 @@ class TestEnvironment(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val settings = SettingsRepository(testPreferencesDataStore(scope, File(directory, "settings.preferences_pb")))
     val calendars = CalendarsRepository(db, db.calendarDao(), db.eventDao(), db.exceptionDao(), db.taskDao(), settings, time)
-    val events = EventRepository(db, db.eventDao(), db.exceptionDao(), time)
+    val events = EventRepository(db, db.eventDao(), db.exceptionDao(), time, ImportNotes(context, db.eventDao()))
     val tasks = TaskRepository(db, db.taskDao(), db.googleTasksDao(), time)
     val snackbars = SnackbarManager(scope)
     val samples = SampleDataRepository(context, db, db.calendarDao(), db.eventDao(), db.taskDao(), calendars, events, tasks, settings, time)

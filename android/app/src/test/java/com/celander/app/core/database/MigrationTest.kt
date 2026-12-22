@@ -136,4 +136,57 @@ class MigrationTest {
             db.close()
         }
     }
+
+    /** A change that was waiting when the app was updated is still waiting, and the triggers know the new columns. */
+    @Test
+    fun version6KeepsWhatWaitsToBeSentAndGetsTheNewTriggers() {
+        createVersion(6)
+        SQLiteDatabase.openDatabase(context.getDatabasePath(name).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("INSERT INTO accounts (id, type, identifier, displayName, createdAt) VALUES (1, 'GOOGLE', 'a@example.com', 'A', 0)")
+            db.execSQL("INSERT INTO calendars (id, name, colorKey, visible, sortOrder, isSample, createdAt, source) VALUES (1, 'Mine', 'indigo', 1, 0, 0, 0, 'ACCOUNT')")
+            db.execSQL("INSERT INTO remote_calendars (calendarId, accountId, remoteId, accessRole, syncToken) VALUES (1, 1, 'primary', 'OWNER', 'T')")
+            for ((id, title) in listOf(1 to "Sent", 2 to "Waiting")) {
+                db.execSQL(
+                    "INSERT INTO events (id, uid, calendarId, title, location, description, colorKey, allDay, startUtc, endUtc, startDay, endDay, " +
+                        "timeZone, rrule, reminders, isSample, createdAt, updatedAt) VALUES ($id, 'u$id', 1, '$title', '', '', NULL, 0, 0, 3600000, NULL, NULL, " +
+                        "'Europe/Berlin', NULL, '10', 0, 0, 0)",
+                )
+            }
+            db.execSQL("INSERT INTO event_links (eventId, calendarId, remoteId, etag, syncState) VALUES (1, 1, 'r1', 'e1', 'CLEAN')")
+            db.execSQL("INSERT INTO event_links (eventId, calendarId, remoteId, etag, syncState) VALUES (2, 1, 'r2', 'e2', 'DIRTY')")
+            db.execSQL("INSERT INTO event_links (eventId, calendarId, remoteId, etag, syncState) VALUES (3, 1, 'r3', 'e3', 'DELETED')")
+            // As the app of version 6 made them.
+            db.execSQL(
+                "CREATE TRIGGER account_event_delete AFTER DELETE ON events BEGIN " +
+                    "UPDATE event_links SET syncState = 'DELETED' WHERE eventId = OLD.id AND remoteId IS NOT NULL; " +
+                    "DELETE FROM event_links WHERE eventId = OLD.id AND remoteId IS NULL; END",
+            )
+        }
+        val db = Room.databaseBuilder(context, CelanderDatabase::class.java, name).addCallback(AccountTriggers.callback).build()
+        try {
+            runBlocking {
+                assertEquals(listOf("Sent", "Waiting"), db.eventDao().getAll().map { it.title })
+                val pending = db.accountDao().pendingEventLinks(1).associateBy { it.eventId }
+                assertEquals(mapOf(2L to "DIRTY", 3L to "DELETED"), pending.mapValues { it.value.syncState })
+                assertNull(pending.getValue(2).refusedAt)
+                assertNull("a deletion from before may go at once", pending.getValue(3).deletedAt)
+                assertEquals("T", db.accountDao().remoteCalendar(1)!!.syncToken)
+
+                db.accountDao().noteSendError(2, "no", 5)
+                db.eventDao().update(db.eventDao().getById(2)!!.copy(title = "Changed"))
+                assertNull(db.accountDao().eventLink(2)!!.refusedAt)
+                db.eventDao().delete(1)
+                val deleted = db.accountDao().eventLink(1)!!
+                assertEquals("DELETED", deleted.syncState)
+                assertTrue(deleted.deletedAt!! > 0)
+            }
+            val triggers = db.openHelper.readableDatabase.query("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'account_%'").use { c ->
+                generateSequence { if (c.moveToNext()) c.getString(0) else null }.toList()
+            }
+            assertEquals(6, triggers.size)
+            assertTrue(triggers.toString(), triggers.all { it.endsWith("_7") })
+        } finally {
+            db.close()
+        }
+    }
 }

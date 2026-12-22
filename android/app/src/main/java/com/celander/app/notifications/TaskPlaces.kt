@@ -30,7 +30,7 @@ class TaskPlaces @Inject constructor(
         scope.launch { db.invalidationTracker.createFlow("tasks").debounce(CHANGE_DEBOUNCE_MILLIS).collect { sync() } }
     }
 
-    /** Also right after a restart of the phone, which forgets the watched places. */
+    /** Also right after a restart of the phone, which forgets the watched places, and after every crossing (see [TaskPlaceReceiver]). */
     suspend fun sync() = Geofences.watch(context, TaskPlaceReceiver::class.java, fences(db.taskDao().getAll().map { it.toModel() }))
 
     companion object {
@@ -50,21 +50,29 @@ class TaskPlaces @Inject constructor(
     }
 }
 
-/** Google Play services says that a watched place was crossed. */
+/**
+ * Google Play services says that a watched place was crossed. Leaving counts only once a new look at the location confirms it:
+ * indoors it jumps. Then the crossing names no tasks, so none is shown and none starts its rest, and the places are watched
+ * anew, which the real departure needs.
+ */
 @AndroidEntryPoint
 class TaskPlaceReceiver : InjectedReceiver() {
     @Inject lateinit var scheduler: ReminderScheduler
+
+    @Inject lateinit var places: TaskPlaces
 
     @Inject @ApplicationScope
     lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        val crossing = Geofences.crossing(intent) ?: return
+        // Before anything else: confirming a departure takes some seconds.
         val pending = goAsync()
         scope.launch {
             try {
-                scheduler.deliverPlaces(crossing)
+                val crossing = Geofences.crossing(context, TaskPlaceReceiver::class.java, intent)
+                if (crossing != null && crossing.ids.isNotEmpty()) scheduler.deliverPlaces(crossing)
+                places.sync()
             } finally {
                 pending.finish()
             }

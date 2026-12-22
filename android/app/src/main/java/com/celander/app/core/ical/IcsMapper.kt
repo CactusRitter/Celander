@@ -32,7 +32,6 @@ object IcsMapper {
     /** Master VEVENT (with EXDATEs) followed by one VEVENT per changed occurrence. */
     fun toIcal(event: Event, exceptions: List<EventException>): List<ICalEvent> {
         val (start, end, allDay) = event.timing.toIcal()
-        val reminder = event.reminders.minOrNull()
         val master = ICalEvent(
             uid = event.uid,
             summary = event.title,
@@ -44,7 +43,7 @@ object IcsMapper {
             timeZone = event.timing.zoneId(),
             rrule = event.rrule,
             exdates = exceptions.filter { it.cancelled }.map { keyToMillis(event, it.originalStart) },
-            reminderMinutes = reminder,
+            reminders = event.reminders,
         )
         val overrides = exceptions.filter { !it.cancelled }.map { exception ->
             val timing = exception.timing ?: OccurrenceCalculator.timingAt(event.timing, exception.originalStart)
@@ -62,7 +61,7 @@ object IcsMapper {
                 // RECURRENCE-ID names the series' occurrence, so it is written like the series' start.
                 recurrenceAllDay = allDay,
                 recurrenceTimeZone = event.timing.zoneId(),
-                reminderMinutes = reminder,
+                reminders = event.reminders,
             )
         }
         return listOf(master) + overrides
@@ -178,6 +177,6 @@ object IcsMapper {
         rrule = item.rrule,
         // Minutes after the start ("on the day at 9:00") exist only for all-day events; a timed
         // event's reminder after its start fires at the start.
-        reminders = listOfNotNull(item.reminderMinutes?.let { if (item.allDay) it else it.coerceAtLeast(0) }),
+        reminders = item.reminders.map { if (item.allDay) it else it.coerceAtLeast(0) }.distinct(),
     )
 }

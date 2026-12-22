@@ -343,7 +343,7 @@ class PushManager @Inject constructor(
      */
     suspend fun syncAccountOf(email: String): Boolean {
         val account = dao.accounts().firstOrNull { it.identifier.equals(email, ignoreCase = true) } ?: return true
-        return accounts.syncAccount(account.id) !is SyncOutcome.Failed
+        return (accounts.syncAccount(account.id) as? SyncOutcome.Failed)?.passing != true
     }
 
     /**

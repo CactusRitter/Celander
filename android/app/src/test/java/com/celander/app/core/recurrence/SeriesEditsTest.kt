@@ -57,4 +57,35 @@ class SeriesEditsTest {
         assertEquals(listOf(250L), moved.map { it.originalStart })
         assertEquals(0L, moved.single().id)
     }
+
+    @Test
+    fun producedKeysAreTheOnesTheRuleStillHas() {
+        val start = java.time.Instant.parse("2026-11-20T10:00:00Z")
+        fun key(week: Long) = start.plus(java.time.Duration.ofDays(7 * week)).toEpochMilli()
+        val timed = com.celander.app.core.model.Event(
+            uid = "u", calendarId = 1, title = "Gym", rrule = "FREQ=WEEKLY;UNTIL=20261205T000000Z",
+            timing = com.celander.app.core.model.EventTiming.Timed(start, start.plusSeconds(3600), java.time.ZoneId.of("UTC")),
+        )
+        assertEquals(setOf(key(0), key(2)), SeriesEdits.producedKeys(timed, listOf(key(0), key(2), key(3), key(1) + 60_000)))
+        assertEquals(emptySet<Long>(), SeriesEdits.producedKeys(timed.copy(rrule = null), listOf(key(0))))
+        // The series became all-day: its old moments are no days.
+        val day = java.time.LocalDate.of(2026, 11, 20)
+        val allDay = timed.copy(rrule = "FREQ=WEEKLY", timing = com.celander.app.core.model.EventTiming.AllDay(day, day))
+        assertEquals(setOf(day.toEpochDay() + 7), SeriesEdits.producedKeys(allDay, listOf(key(1), day.toEpochDay() + 7, day.toEpochDay() + 8)))
+    }
+
+    @Test
+    fun aSeriesIsOverOnlyWhenAllOfItIs() {
+        val start = java.time.Instant.parse("2020-01-03T10:00:00Z")
+        val at = java.time.Instant.parse("2024-12-01T00:00:00Z")
+        val single = com.celander.app.core.model.Event(
+            uid = "u", calendarId = 1, title = "Gym",
+            timing = com.celander.app.core.model.EventTiming.Timed(start, start.plusSeconds(3600), java.time.ZoneId.of("UTC")),
+        )
+        assertEquals(true, OccurrenceCalculator.endsBefore(single, at))
+        assertEquals(true, OccurrenceCalculator.endsBefore(single.copy(rrule = "FREQ=WEEKLY;COUNT=10"), at))
+        assertEquals(true, OccurrenceCalculator.endsBefore(single.copy(rrule = "FREQ=WEEKLY;UNTIL=20210101T000000Z"), at))
+        assertEquals(false, OccurrenceCalculator.endsBefore(single.copy(rrule = "FREQ=YEARLY"), at))
+        assertEquals(false, OccurrenceCalculator.endsBefore(single, start))
+    }
 }

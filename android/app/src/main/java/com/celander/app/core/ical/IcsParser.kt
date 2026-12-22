@@ -26,7 +26,8 @@ data class ICalEvent(
     val recurrenceAllDay: Boolean? = null,
     val recurrenceTimeZone: String? = null,
     val cancelled: Boolean = false,
-    val reminderMinutes: Int? = null,
+    /** Minutes before the start, one per VALARM relative to it; negative ones lie after it. */
+    val reminders: List<Int> = emptyList(),
     val sequence: Int = 0,
     val extra: String? = null,
     /** The UID an event came in with, where an account gives it one of its own; it travels as a property of the server's event. */
@@ -53,6 +54,8 @@ data class ICalTodo(
     val reminders: List<Int> = emptyList(),
     /** The calendar it belonged to when it was exported by Celander (`X-CELANDER-CALENDAR`). */
     val calendar: String? = null,
+    /** The color of that calendar (`X-CELANDER-CALENDAR-COLOR`). */
+    val calendarColor: String? = null,
 )
 
 data class ICalCalendar(
@@ -160,6 +163,7 @@ object IcsParser {
             completedAt = completedAt,
             reminders = reminders.distinct(),
             calendar = first("X-CELANDER-CALENDAR")?.value?.let(ContentLine::unescapeText),
+            calendarColor = first("X-CELANDER-CALENDAR-COLOR")?.value?.trim(),
         )
     }
 
@@ -206,9 +210,10 @@ object IcsParser {
             .map { it.millis }
 
         val recurrenceId = first("RECURRENCE-ID")?.let(ICalDates::parse)
-        val (reminder, alarmBlock) = findReminder(components)
+        val alarms = components.mapNotNull { block -> reminderOf(block)?.let { it to block } }
+        val alarmBlocks = alarms.map { it.second }
         val extraLines = props.filter { it.first.name !in MANAGED }.map { it.second } +
-            components.filter { it !== alarmBlock }.flatten()
+            components.filter { block -> alarmBlocks.none { it === block } }.flatten()
 
         return ICalEvent(
             uid = uid,
@@ -225,25 +230,22 @@ object IcsParser {
             recurrenceAllDay = recurrenceId?.allDay,
             recurrenceTimeZone = recurrenceId?.zone?.id,
             cancelled = first("STATUS")?.value.equals("CANCELLED", ignoreCase = true),
-            reminderMinutes = reminder,
+            reminders = alarms.map { it.first }.distinct(),
             sequence = first("SEQUENCE")?.value?.trim()?.toIntOrNull() ?: 0,
             extra = extraLines.takeIf { it.isNotEmpty() }?.joinToString("\n"),
         )
     }
 
     /**
-     * First VALARM with a trigger relative to the start, as minutes before the event. A trigger after
+     * A VALARM with a trigger relative to the start, as minutes before the event; null for any other component. A trigger after
      * the start gives negative minutes: on an all-day event, `PT540M` is 9:00 on the day.
      */
-    private fun findReminder(components: List<List<String>>): Pair<Int?, List<String>?> {
-        for (block in components) {
-            if (!block.first().trim().equals("BEGIN:VALARM", ignoreCase = true)) continue
-            val trigger = block.mapNotNull(ContentLine::parse).firstOrNull { it.name == "TRIGGER" } ?: continue
-            if (trigger.param("VALUE").equals("DATE-TIME", ignoreCase = true)) continue
-            if (trigger.param("RELATED").equals("END", ignoreCase = true)) continue
-            val duration: Duration = ICalDates.parseDuration(trigger.value) ?: continue
-            return (-duration.toMinutes()).toInt() to block
-        }
-        return null to null
+    private fun reminderOf(block: List<String>): Int? {
+        if (!block.first().trim().equals("BEGIN:VALARM", ignoreCase = true)) return null
+        val trigger = block.mapNotNull(ContentLine::parse).firstOrNull { it.name == "TRIGGER" } ?: return null
+        if (trigger.param("VALUE").equals("DATE-TIME", ignoreCase = true)) return null
+        if (trigger.param("RELATED").equals("END", ignoreCase = true)) return null
+        val duration: Duration = ICalDates.parseDuration(trigger.value) ?: return null
+        return (-duration.toMinutes()).toInt()
     }
 }

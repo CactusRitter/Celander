@@ -1,5 +1,9 @@
 package com.celander.app.notifications
 
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -26,6 +30,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -291,5 +296,52 @@ class ReminderSchedulerTest {
         assertEquals(listOf(2L, 3L, 4L), TaskPlaces.due(tasks, Crossing(all, leaving = false), today).map { it.id })
         assertEquals(listOf(5L), TaskPlaces.due(tasks, Crossing(all, leaving = true), today).map { it.id })
         assertEquals(setOf("1", "2", "3", "4", "5"), TaskPlaces.fences(tasks).map { it.id }.toSet())
+    }
+
+    /** Some phones deliver an exact alarm at the last multiple of five minutes before it, and again only at the next one. */
+    @Test
+    fun anAlarmThatCameTooEarlyIsSetAsAnAlarmClockAndNothingIsShownTwice() = runBlocking {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        val id = env.tasks.create(task(LocalDateTime.of(2026, 10, 23, 10, 30)))
+        val due = LocalDateTime.of(2026, 10, 23, 10, 30).atZone(BERLIN).toInstant()
+        scheduler.reschedule()
+        assertEquals(due.toEpochMilli(), nextAlarm())
+        assertNull("twenty minutes ahead no alarm shows in the status bar", alarms.peekNextScheduledAlarm()!!.alarmClockInfo)
+
+        clock.instant = due.minusSeconds(145)
+        scheduler.deliverDue()
+        assertEquals(emptyList<DueReminder>(), notifier.shown())
+        assertEquals(due.toEpochMilli(), alarms.peekNextScheduledAlarm()!!.alarmClockInfo!!.triggerTime)
+        assertEquals("it took the place of the other", 1, alarms.scheduledAlarms.size)
+
+        clock.instant = due
+        scheduler.deliverDue()
+        assertEquals(listOf(id), notifier.shown().map { it.refId })
+        assertNull("gone from the status bar", alarms.peekNextScheduledAlarm()!!.alarmClockInfo)
+        assertEquals(1, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    fun theAlarmClockGoesWithItsReminder() = runBlocking {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        val id = env.tasks.create(task(LocalDateTime.of(2026, 10, 23, 10, 13)))
+        scheduler.reschedule()
+        assertNotNull(alarms.peekNextScheduledAlarm()!!.alarmClockInfo)
+        env.tasks.delete(id)
+        scheduler.reschedule()
+        assertNull(alarms.peekNextScheduledAlarm()!!.alarmClockInfo)
+        assertEquals(1, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    fun onlyTheLastMinutesCountAsTheLastStretch() {
+        val now = clock.instant
+        assertTrue(ReminderScheduler.isLastStretch(now, now.plusSeconds(1)))
+        assertTrue(ReminderScheduler.isLastStretch(now, now.plusSeconds(299)))
+        assertFalse(ReminderScheduler.isLastStretch(now, now.plusSeconds(300)))
+        assertFalse("due already: at once, as before", ReminderScheduler.isLastStretch(now, now))
+        assertFalse(ReminderScheduler.isLastStretch(now, now.minusSeconds(60)))
     }
 }

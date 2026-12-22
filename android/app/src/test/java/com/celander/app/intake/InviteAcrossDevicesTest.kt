@@ -49,7 +49,7 @@ class InviteAcrossDevicesTest {
         override suspend fun syncEvents(account: AccountEntity, calendar: RemoteCalendarEntity) =
             EventSyncResult(listOfNotNull(stored?.let { RemoteEvent("r1", "e", 1, it) }), "T", full = false)
 
-        override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>): RemoteWrite {
+        override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>, key: String): RemoteWrite {
             stored = master.copy(uid = "server@google")
             return RemoteWrite("r1", "server@google", "e", 1)
         }

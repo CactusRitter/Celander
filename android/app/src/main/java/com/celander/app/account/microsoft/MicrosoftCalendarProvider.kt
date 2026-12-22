@@ -2,12 +2,14 @@ package com.celander.app.account.microsoft
 
 import com.celander.app.account.CalendarProvider
 import com.celander.app.account.EventSyncResult
+import com.celander.app.account.GoneException
 import com.celander.app.account.NeedsSignInException
 import com.celander.app.account.ProviderCapabilities
 import com.celander.app.account.RemoteCalendar
 import com.celander.app.account.RemoteEvent
 import com.celander.app.account.RemoteWrite
 import com.celander.app.account.google.AccessTokens
+import com.celander.app.account.google.CalendarApiException
 import com.celander.app.account.google.TokenRejectedException
 import com.celander.app.core.database.AccountEntity
 import com.celander.app.core.database.RemoteCalendarEntity
@@ -50,7 +52,7 @@ class MicrosoftCalendarProvider(
             events += event
             if (ical?.rrule != null) events += exceptionsOf(account, event, ical)
         }
-        return EventSyncResult(events, nextToken = null, full = true)
+        return EventSyncResult(events, nextToken = null, full = true, from = cutoff.toEpochMilli())
     }
 
     /** The changed occurrences of a series; each carries the series' UID and the start it replaced. */
@@ -63,8 +65,10 @@ class MicrosoftCalendarProvider(
             .filter { it.ical?.recurrenceId != null }
     }
 
-    override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>): RemoteWrite =
-        written(authorized(account) { api.insert(it, calendar.remoteId, GraphCalendarMapper.toJson(master, reminders)) })
+    override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>, key: String): RemoteWrite =
+        written(authorized(account) { api.insert(it, calendar.remoteId, GraphCalendarMapper.withKey(GraphCalendarMapper.toJson(master, reminders), key)) })
+
+    override fun keepsOnly(remote: List<Int>?, local: List<Int>): Boolean = remote == listOfNotNull(GraphCalendarMapper.reminder(local))
 
     override suspend fun update(
         account: AccountEntity,
@@ -75,7 +79,11 @@ class MicrosoftCalendarProvider(
         etag: String?,
     ): RemoteWrite {
         // Graph is told the change without a version check: what is done here wins (the app's rule for conflicts).
-        val result = written(authorized(account) { api.patch(it, remoteId, GraphCalendarMapper.toJson(master, reminders)) })
+        val result = try {
+            written(authorized(account) { api.patch(it, remoteId, GraphCalendarMapper.toJson(master, reminders)) })
+        } catch (e: CalendarApiException) {
+            if (e.code == 404) throw GoneException(e.message) else throw e
+        }
         if (master.rrule != null && master.exdates.isNotEmpty()) cancelOccurrences(account, remoteId, master.exdates, master.allDay)
         return result
     }
@@ -103,7 +111,7 @@ class MicrosoftCalendarProvider(
         val from = Instant.ofEpochMilli(original).minus(1, ChronoUnit.DAYS).toString()
         val to = Instant.ofEpochMilli(original).plus(2, ChronoUnit.DAYS).toString()
         val instances = authorized(account) { api.instances(it, masterRemoteId, from, to) }
-        val id = instanceId(instances, original, allDay) ?: throw java.io.IOException("occurrence not found")
+        val id = instanceId(instances, original, allDay) ?: throw CalendarApiException(404, "occurrence not found")
         return written(authorized(account) { api.patch(it, id, GraphCalendarMapper.toJson(occurrence, reminders)) })
     }
 

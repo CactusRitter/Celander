@@ -571,6 +571,15 @@
     <string name="accounts_last_sync">Last sync: %1$s</string>
     <string name="accounts_needs_sign_in">Sign in again to go on syncing</string>
     <string name="accounts_error">The last sync failed. It is tried again later.</string>
+    <string name="accounts_problem_sign_in">%1$s: sign in again to go on syncing</string>
+    <plurals name="accounts_refused">
+        <item quantity="one">%d change could not be saved in the account</item>
+        <item quantity="other">%d changes could not be saved in the account</item>
+    </plurals>
+    <string name="accounts_refused_title">Only on this device</string>
+    <string name="accounts_refused_deleted">(deleted event)</string>
+    <string name="accounts_refused_discard">Go back to what the account has</string>
+    <string name="accounts_refused_discard_message">These events go back to how they are in the account. Events that exist only on this device stay.</string>
     <string name="accounts_sync_now">Sync now</string>
     <string name="accounts_sign_in_again">Sign in again</string>
     <string name="accounts_remove">Remove account</string>

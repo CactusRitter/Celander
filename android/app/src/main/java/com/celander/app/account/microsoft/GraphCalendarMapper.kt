@@ -132,7 +132,7 @@ object GraphCalendarMapper {
             json.bool("isReminderOn") == false -> emptyList()
             else -> json.int("reminderMinutesBeforeStart")?.let { listOf(it) }
         }
-        return RemoteEvent(id, etag, updated, ical, reminders)
+        return RemoteEvent(id, etag, updated, ical, reminders, key = json.str("transactionId"))
     }
 
     private fun origin(json: JsonObject): InviteOrigin? {
@@ -297,7 +297,7 @@ object GraphCalendarMapper {
         put("isAllDay", ical.allDay)
         moment("start", ical.start, ical.allDay, zone)
         moment("end", ical.end, ical.allDay, zone)
-        val minutes = reminders.minOrNull()
+        val minutes = reminder(reminders)
         put("isReminderOn", minutes != null)
         if (minutes != null) put("reminderMinutesBeforeStart", minutes)
         // A patch without it leaves what the event has.
@@ -315,6 +315,12 @@ object GraphCalendarMapper {
             if (ical.rrule != null) put("recurrence", rruleToRecurrence(ical.rrule, start, zoneId)) else put("recurrence", JsonPrimitive(null as String?))
         }
     }
+
+    /** The one reminder Outlook gets of [reminders]: the nearest to the start; one after it ("on the day at 9:00") cannot be stored there. */
+    fun reminder(reminders: List<Int>): Int? = reminders.filter { it >= 0 }.minOrNull()
+
+    /** [body] for a new event, with the [key] Graph gives back with it. */
+    fun withKey(body: JsonObject, key: String): JsonObject = JsonObject(body + ("transactionId" to JsonPrimitive(key)))
 
     /** What Graph answered to a write: the id, the version, the UID and the time. */
     fun written(json: JsonObject): RemoteWrite? {

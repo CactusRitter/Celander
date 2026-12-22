@@ -3,6 +3,7 @@ package com.celander.app.account.google
 import com.celander.app.account.CalendarProvider
 import com.celander.app.account.ConflictException
 import com.celander.app.account.EventSyncResult
+import com.celander.app.account.GoneException
 import com.celander.app.account.NeedsSignInException
 import com.celander.app.account.ProviderCapabilities
 import com.celander.app.account.RemoteCalendar
@@ -22,7 +23,7 @@ fun interface AccessTokens {
     suspend fun token(account: AccountEntity, forceRefresh: Boolean): String?
 }
 
-/** [CalendarProvider] for Google accounts, over the Calendar API. Reading only for now. */
+/** [CalendarProvider] for Google accounts, over the Calendar API. */
 class GoogleCalendarProvider(
     private val api: GoogleCalendarApi,
     private val tokens: AccessTokens,
@@ -34,7 +35,7 @@ class GoogleCalendarProvider(
 ) : CalendarProvider {
     override val type = AccountType.GOOGLE
 
-    override val capabilities = ProviderCapabilities(canWrite = true, maxReminders = null, hasCalendarList = true)
+    override val capabilities = ProviderCapabilities(canWrite = true, maxReminders = null, hasCalendarList = true, takesIds = true)
 
     override suspend fun listCalendars(account: AccountEntity): List<RemoteCalendar> {
         val listed = authorized(account) { api.calendarList(it) }.mapNotNull(GoogleCalendarMapper::calendar)
@@ -67,9 +68,9 @@ class GoogleCalendarProvider(
         var page: String? = null
         var next: String?
         // Without a token, events that ended long ago are left out; the token that comes back stays within that.
-        val timeMin = if (syncToken == null) now().minus(HISTORY_DAYS, ChronoUnit.DAYS).toString() else null
+        val from = if (syncToken == null) now().minus(HISTORY_DAYS, ChronoUnit.DAYS) else null
         do {
-            val result = authorized(account) { api.events(it, calendar.remoteId, syncToken, timeMin, page) }
+            val result = authorized(account) { api.events(it, calendar.remoteId, syncToken, from?.toString(), page) }
             result.items.mapNotNullTo(events) { item ->
                 GoogleCalendarMapper.event(item, calendar.timeZone)?.let { event ->
                     // Google's own birthday events would show every contact twice: the contacts are the source here.
@@ -79,7 +80,7 @@ class GoogleCalendarProvider(
             page = result.nextPageToken
             next = result.nextSyncToken
         } while (page != null)
-        return EventSyncResult(events, next, full = syncToken == null)
+        return EventSyncResult(events, next, full = syncToken == null, from = from?.toEpochMilli())
     }
 
     /**
@@ -117,10 +118,19 @@ class GoogleCalendarProvider(
         }
     }
 
-    override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>): RemoteWrite {
+    override suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>, key: String): RemoteWrite {
         val body = GoogleCalendarMapper.toJson(master, reminders)
-        return written(authorized(account) { api.insert(it, calendar.remoteId, body) })
+        return try {
+            written(authorized(account) { api.insert(it, calendar.remoteId, GoogleCalendarMapper.withId(body, key)) })
+        } catch (e: CalendarApiException) {
+            if (e.code != 409) throw e
+            // The id is taken: an earlier try did arrive, only its answer was lost. It gets what the event says now.
+            written(authorized(account) { api.patch(it, calendar.remoteId, key, GoogleCalendarMapper.restoring(body), null) })
+        }
     }
+
+    override suspend fun move(account: AccountEntity, calendar: RemoteCalendarEntity, remoteId: String, target: RemoteCalendarEntity): RemoteWrite =
+        orGone { written(authorized(account) { api.move(it, calendar.remoteId, remoteId, target.remoteId) }) }
 
     override suspend fun update(
         account: AccountEntity,
@@ -130,9 +140,11 @@ class GoogleCalendarProvider(
         reminders: List<Int>,
         etag: String?,
     ): RemoteWrite {
-        val body = GoogleCalendarMapper.toJson(master, reminders)
+        val body = GoogleCalendarMapper.toJson(master, reminders, update = true)
         return try {
-            written(authorized(account) { api.patch(it, calendar.remoteId, remoteId, body, etag) })
+            val answer = orGone { authorized(account) { api.patch(it, calendar.remoteId, remoteId, body, etag) } }
+            // Deleted elsewhere while it was changed here: the change made here wins, so the event comes back with it.
+            written(if (GoogleCalendarMapper.isDeleted(answer)) authorized(account) { api.patch(it, calendar.remoteId, remoteId, GoogleCalendarMapper.restoring(body), null) } else answer)
         } catch (_: PreconditionFailedException) {
             throw ConflictException()
         }
@@ -153,6 +165,13 @@ class GoogleCalendarProvider(
 
     override suspend fun delete(account: AccountEntity, calendar: RemoteCalendarEntity, remoteId: String, etag: String?) {
         authorized(account) { api.delete(it, calendar.remoteId, remoteId, null) }
+    }
+
+    /** Google's "not found" and "deleted" for the event that [call] is about. */
+    private suspend fun <T> orGone(call: suspend () -> T): T = try {
+        call()
+    } catch (e: CalendarApiException) {
+        if (e.code == 404 || e.code == 410) throw GoneException(e.message) else throw e
     }
 
     private fun written(json: JsonObject): RemoteWrite = GoogleCalendarMapper.written(json) ?: throw java.io.IOException("no id in the answer")

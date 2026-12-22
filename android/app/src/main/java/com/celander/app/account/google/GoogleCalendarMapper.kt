@@ -31,6 +31,11 @@ object GoogleCalendarMapper {
     private const val DAY_MS = 86_400_000L
     private const val ORIGIN_UID = "celanderUid"
     private const val ORIGIN_SEQUENCE = "celanderSequence"
+    private const val OTHER_REMINDERS = "celanderReminders"
+
+    /** Google refuses an event with a reminder outside of this (four weeks), or with more than [MAX_POPUPS] of them. */
+    private val POPUP_MINUTES = 0..40_320
+    private const val MAX_POPUPS = 5
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
@@ -126,7 +131,7 @@ object GoogleCalendarMapper {
             origin = if (original == null) origin(json) else null,
         )
         return RemoteEvent(
-            id, etag, updated, ical, reminders = reminders(json.obj("reminders")),
+            id, etag, updated, ical, reminders = reminders(json.obj("reminders"))?.let { (it + otherReminders(json)).distinct().sortedDescending() },
             eventType = json.str("eventType"), birthdayContact = json.obj("birthdayProperties")?.str("contact"),
         )
     }
@@ -137,6 +142,10 @@ object GoogleCalendarMapper {
         val uid = own.str(ORIGIN_UID)?.takeIf { it.isNotBlank() } ?: return null
         return InviteOrigin(uid, own.str(ORIGIN_SEQUENCE)?.toIntOrNull() ?: 0)
     }
+
+    /** The reminders that Google cannot store as such ("on the day at 9:00" lies after the start of an all-day event), see [toJson]. */
+    private fun otherReminders(json: JsonObject): List<Int> =
+        json.obj("extendedProperties")?.obj("private")?.str(OTHER_REMINDERS).orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }
 
     /** The popup reminders an event carries; null when it uses the calendar's own defaults (which the app does not know). */
     private fun reminders(json: JsonObject?): List<Int>? {
@@ -166,9 +175,13 @@ object GoogleCalendarMapper {
 
     /**
      * The JSON of [ical] for an insert or a patch. A series carries its RRULE and the EXDATEs of cancelled occurrences;
-     * [reminders] are written as popup reminders (none: no reminder at all, not the calendar's defaults).
+     * [reminders] are written as popup reminders (none: no reminder at all, not the calendar's defaults); those Google would refuse
+     * the whole event for travel in a private property, so that they reach the other devices as well. [update]: the event may
+     * have that property from before, and it goes away only by being written empty.
      */
-    fun toJson(ical: ICalEvent, reminders: List<Int>): JsonObject = buildJsonObject {
+    fun toJson(ical: ICalEvent, reminders: List<Int>, update: Boolean = false): JsonObject = buildJsonObject {
+        val popups = reminders.distinct().filter { it in POPUP_MINUTES }.take(MAX_POPUPS)
+        val others = reminders.distinct() - popups.toSet()
         // An occurrence is always written as confirmed: this also restores one that was cancelled.
         if (ical.recurrenceId != null) put("status", "confirmed")
         put("summary", ical.summary)
@@ -188,19 +201,22 @@ object GoogleCalendarMapper {
             }
             putJsonArray("recurrence") { lines.forEach { add(it) } }
         }
-        // A patch merges these into what the event has; edits without an origin leave them alone.
-        ical.origin?.takeIf { ical.recurrenceId == null }?.let { origin ->
+        // A patch merges these into what the event has; edits without an origin leave it alone.
+        if (ical.recurrenceId == null && (ical.origin != null || others.isNotEmpty() || update)) {
             putJsonObject("extendedProperties") {
                 putJsonObject("private") {
-                    put(ORIGIN_UID, origin.uid)
-                    put(ORIGIN_SEQUENCE, origin.sequence.toString())
+                    ical.origin?.let { origin ->
+                        put(ORIGIN_UID, origin.uid)
+                        put(ORIGIN_SEQUENCE, origin.sequence.toString())
+                    }
+                    if (others.isNotEmpty() || update) put(OTHER_REMINDERS, others.joinToString(","))
                 }
             }
         }
         putJsonObject("reminders") {
             put("useDefault", false)
             putJsonArray("overrides") {
-                reminders.distinct().forEach { minutes ->
+                popups.forEach { minutes ->
                     addJsonObject {
                         put("method", "popup")
                         put("minutes", minutes)
@@ -219,6 +235,15 @@ object GoogleCalendarMapper {
         }
         return seriesId + "_" + suffix
     }
+
+    /** Whether Google's answer to a change says that the event is a deleted one (it keeps them for a while). */
+    fun isDeleted(json: JsonObject): Boolean = json.str("status") == "cancelled"
+
+    /** [body] for an event that has to be there afterwards, also if it was deleted. */
+    fun restoring(body: JsonObject): JsonObject = JsonObject(body + ("status" to JsonPrimitive("confirmed")))
+
+    /** [body] for a new event that gets the id [key]. */
+    fun withId(body: JsonObject, key: String): JsonObject = JsonObject(body + ("id" to JsonPrimitive(key)))
 
     /** What Google answered to a write. */
     fun written(json: JsonObject): RemoteWrite? {

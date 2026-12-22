@@ -15,8 +15,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/** An answer of the Calendar API that is an error; [code] is the HTTP status. */
-class CalendarApiException(val code: Int, message: String? = null) : java.io.IOException("HTTP $code" + (message?.let { " · $it" } ?: ""))
+/** An answer of the Calendar API that is an error; [code] is the HTTP status, [reason] Google's own word for it ("rateLimitExceeded"). */
+class CalendarApiException(val code: Int, message: String? = null, val reason: String? = null) : java.io.IOException("HTTP $code" + (message?.let { " · $it" } ?: ""))
 
 /** The access token was refused (401): ask for a fresh one and try again. */
 class TokenRejectedException : java.io.IOException("401")
@@ -82,6 +82,13 @@ class GoogleCalendarApi(
     suspend fun patch(token: String, calendarId: String, eventId: String, body: JsonObject, etag: String?): JsonObject =
         send(token, "PATCH", eventsUrl(calendarId, eventId), body, etag)
 
+    /** Moves an event to the calendar [targetId] of the same account, without mail to its guests; returns Google's answer. */
+    suspend fun move(token: String, calendarId: String, eventId: String, targetId: String): JsonObject {
+        val url = eventsUrl(calendarId, eventId).newBuilder().addPathSegment("move")
+            .addQueryParameter("destination", targetId).addQueryParameter("sendUpdates", "none").build()
+        return send(token, "POST", url, JsonObject(emptyMap()))
+    }
+
     /** Deletes an event or series; one that is already gone (404, 410) counts as deleted. */
     suspend fun delete(token: String, calendarId: String, eventId: String, etag: String?) {
         try {
@@ -107,7 +114,7 @@ class GoogleCalendarApi(
                 response.isSuccessful -> if (text.isBlank()) JsonObject(emptyMap()) else Json.parseToJsonElement(text) as JsonObject
                 response.code == 401 -> throw TokenRejectedException()
                 response.code == 412 -> throw PreconditionFailedException()
-                else -> throw CalendarApiException(response.code, errorReason(text))
+                else -> throw CalendarApiException(response.code, errorMessage(text), errorReason(text))
             }
         }
     }
@@ -124,15 +131,17 @@ class GoogleCalendarApi(
                 response.isSuccessful -> Json.parseToJsonElement(body) as JsonObject
                 response.code == 401 -> throw TokenRejectedException()
                 response.code == 410 -> throw SyncTokenGoneException()
-                else -> throw CalendarApiException(response.code, errorReason(body))
+                else -> throw CalendarApiException(response.code, errorMessage(body), errorReason(body))
             }
         }
     }
 
-    private fun errorReason(body: String): String? = runCatching {
-        val error = (Json.parseToJsonElement(body) as JsonObject)["error"] as? JsonObject
-        (error?.get("message") as? JsonPrimitive)?.contentOrNull
-    }.getOrNull()
+    private fun error(body: String): JsonObject? = runCatching { (Json.parseToJsonElement(body) as JsonObject)["error"] as? JsonObject }.getOrNull()
+
+    private fun errorMessage(body: String): String? = (error(body)?.get("message") as? JsonPrimitive)?.contentOrNull
+
+    private fun errorReason(body: String): String? =
+        (((error(body)?.get("errors") as? JsonArray)?.firstOrNull() as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
 
     private companion object {
         const val BASE_URL = "https://www.googleapis.com/calendar/v3/"

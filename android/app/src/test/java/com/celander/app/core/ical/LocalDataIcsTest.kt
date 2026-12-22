@@ -122,4 +122,49 @@ class LocalDataIcsTest {
         assertEquals("Outside", db.eventDao().getForCalendar(first).single().title)
         assertEquals("Chore", db.taskDao().getForCalendar(first).single().title)
     }
+
+    @Test
+    fun remindersAndColorsComeBack() = runBlocking {
+        val (work, home) = fill()
+        val gym = db.eventDao().getForCalendar(work).single()
+        db.eventDao().update(gym.copy(reminders = listOf(10, 60, 1440), colorKey = "teal"))
+        db.eventDao().insert(
+            gym.copy(id = 0, uid = "trip@local", calendarId = home, title = "Trip", allDay = true, startUtc = null, endUtc = null, startDay = 20_000, endDay = 20_001, rrule = null, reminders = listOf(-540, 360)),
+        )
+        val text = ics.export()
+        wipe()
+        ics.import(text)
+        val calendars = db.calendarDao().getAll().associateBy { it.name }
+        assertEquals("blue", calendars.getValue("Work").colorKey)
+        assertEquals("a calendar known only from its tasks and events", "green", calendars.getValue("Home").colorKey)
+        val events = db.eventDao().getAll().associateBy { it.title }
+        assertEquals(listOf(10, 60, 1440), events.getValue("Gym").reminders)
+        assertEquals("teal", events.getValue("Gym").colorKey)
+        assertEquals(listOf(-540, 360), events.getValue("Trip").reminders)
+        assertEquals(null, events.getValue("Trip").colorKey)
+    }
+
+    @Test
+    fun tasksThatLookAlikeAllComeBackButNotTwice() = runBlocking {
+        val home = db.calendarDao().insert(CalendarEntity(name = "Home", colorKey = "green", createdAt = 1))
+        fun bread(done: Boolean) = TaskEntity(
+            calendarId = home, title = "Bread", note = "", dueDay = null, dueMinute = null, reminders = emptyList(), done = done,
+            completedAt = if (done) 5 else null, isSample = false, createdAt = 2, updatedAt = 2,
+        )
+        listOf(true, true, false).forEach { db.taskDao().insert(bread(it)) }
+        val text = ics.export()
+        wipe()
+        assertEquals(3, ics.import(text).tasks)
+        assertEquals(1, db.taskDao().getAll().count { !it.done })
+        assertEquals(0, ics.import(text).tasks)
+    }
+
+    @Test
+    fun anUnknownColorIsIgnored() = runBlocking {
+        ics.import(
+            "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:x1\r\nDTSTART:20261120T100000Z\r\nSUMMARY:Outside\r\nX-CELANDER-CALENDAR:New\r\nX-CELANDER-CALENDAR-COLOR:mud\r\nX-CELANDER-COLOR:mud\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        )
+        assertEquals(com.celander.app.ui.CalendarColor.DEFAULT.key, db.calendarDao().getAll().single().colorKey)
+        assertEquals(null, db.eventDao().getAll().single().colorKey)
+    }
 }

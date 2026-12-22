@@ -16,6 +16,11 @@ data class ProviderCapabilities(
     val maxReminders: Int?,
     /** Whether the provider lists several calendars per account (an .ics feed is one calendar). */
     val hasCalendarList: Boolean,
+    /**
+     * Whether a new event gets the id the app asks for ([EventKeys]), so that it can be sent twice without ending up twice. A
+     * provider without that gives the key back with the event and always syncs in full, which tells whether it arrived.
+     */
+    val takesIds: Boolean = false,
 )
 
 /** A calendar of an account as the provider lists it. */
@@ -52,6 +57,8 @@ data class RemoteEvent(
     val eventType: String? = null,
     /** For a Google birthday event: the contact it is about (`people/cNNN`, from `birthdayProperties`). */
     val birthdayContact: String? = null,
+    /** The key this app created the event with, where the provider keeps it apart from the id ([EventKeys]). */
+    val key: String? = null,
 )
 
 /** What a sync of one calendar brought. */
@@ -64,6 +71,8 @@ data class EventSyncResult(
      * what is stored locally but not in it must be removed.
      */
     val full: Boolean,
+    /** Where [full] does not reach back to the beginning: events that ended before (ms) are not in it, and that says nothing about them. */
+    val from: Long? = null,
 )
 
 /** What the provider says about an event that was sent: its id, the UID it gave it (for series), the new version and time. */
@@ -71,6 +80,9 @@ data class RemoteWrite(val remoteId: String, val uid: String?, val etag: String?
 
 /** The server refused a write because the event changed there in the meantime. */
 class ConflictException(message: String? = null) : Exception(message)
+
+/** The event to be changed is no longer at the server. */
+class GoneException(message: String? = null) : Exception(message)
 
 /** The sign-in of the account no longer works; the user has to sign in again. */
 class NeedsSignInException(message: String? = null) : Exception(message)
@@ -94,11 +106,24 @@ interface CalendarProvider {
      */
     suspend fun syncEvents(account: AccountEntity, calendar: RemoteCalendarEntity): EventSyncResult
 
-    /** Sends a new event or series ([master]); throws [UnsupportedOperationException] where [ProviderCapabilities.canWrite] is false. */
-    suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>): RemoteWrite =
+    /**
+     * Sends a new event or series ([master]); throws [UnsupportedOperationException] where [ProviderCapabilities.canWrite] is false.
+     * [key] is the same at every try ([EventKeys]): an earlier one may have arrived although its answer did not.
+     */
+    suspend fun create(account: AccountEntity, calendar: RemoteCalendarEntity, master: ICalEvent, reminders: List<Int>, key: String): RemoteWrite =
         throw UnsupportedOperationException()
 
-    /** Sends a change to an event or series; [ConflictException] when the server's version moved on ([etag] no longer matches). */
+    /**
+     * Moves an event with all it has (guests, attachments) to [target], a calendar of the same account; [GoneException] when it is
+     * not in [calendar]. Only for accounts that can ([AccountType.movesEvents]).
+     */
+    suspend fun move(account: AccountEntity, calendar: RemoteCalendarEntity, remoteId: String, target: RemoteCalendarEntity): RemoteWrite =
+        throw UnsupportedOperationException()
+
+    /**
+     * Sends a change to an event or series; [ConflictException] when the server's version moved on ([etag] no longer matches),
+     * [GoneException] when it was deleted there.
+     */
     suspend fun update(account: AccountEntity, calendar: RemoteCalendarEntity, remoteId: String, master: ICalEvent, reminders: List<Int>, etag: String?): RemoteWrite =
         throw UnsupportedOperationException()
 
@@ -106,7 +131,13 @@ interface CalendarProvider {
     suspend fun writeOccurrence(account: AccountEntity, calendar: RemoteCalendarEntity, masterRemoteId: String, occurrence: ICalEvent, reminders: List<Int>): RemoteWrite =
         throw UnsupportedOperationException()
 
-    /** Deletes an event or series; one the server no longer has counts as deleted. */
+    /**
+     * Whether [remote], the reminders the server has, is all it can keep of [local]. Then [local] stays: the others exist only
+     * on this device.
+     */
+    fun keepsOnly(remote: List<Int>?, local: List<Int>): Boolean = false
+
+    /** Deletes an event, a series or an occurrence; one the server no longer has counts as deleted. */
     suspend fun delete(account: AccountEntity, calendar: RemoteCalendarEntity, remoteId: String, etag: String?): Unit =
         throw UnsupportedOperationException()
 

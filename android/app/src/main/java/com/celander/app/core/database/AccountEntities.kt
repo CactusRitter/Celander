@@ -53,8 +53,9 @@ data class RemoteCalendarEntity(
 
 /**
  * Sync state of an event. Deliberately without a foreign key to `events`: a link whose event is gone is
- * the tombstone that makes the next sync delete the event at the server. [remoteId] is null while a new
- * event has not been uploaded yet.
+ * the tombstone that makes the next sync delete the event at the server. [remoteId] is null until a new
+ * event is sent for the first time; while its answer is missing it is the key it was sent with
+ * (see [com.celander.app.account.EventKeys]).
  */
 @Entity(
     tableName = "event_links",
@@ -70,6 +71,10 @@ data class EventLinkEntity(
     /** [com.celander.app.core.model.SyncState] name. */
     val syncState: String,
     val lastError: String? = null,
+    /** When the event was deleted here (ms): the server hears of it only once "Undo" is gone. */
+    val deletedAt: Long? = null,
+    /** When the server refused the change for good (ms): it waits for the next change made here, see [com.celander.app.account.EventSend]. */
+    val refusedAt: Long? = null,
 )
 
 /** Sync state of a changed or cancelled occurrence of a series (the same idea as [EventLinkEntity]). */

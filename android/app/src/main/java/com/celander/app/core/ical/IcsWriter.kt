@@ -13,6 +13,21 @@ object IcsWriter {
         val out = StringBuilder()
         fun line(s: String) = out.append(ContentLine.fold(s)).append("\r\n")
 
+        /** Negative minutes lie after the start: "at 9:00 on the day" of an all-day event is PT540M. */
+        fun alarm(minutes: Int, summary: String) {
+            line("BEGIN:VALARM")
+            line("ACTION:DISPLAY")
+            line("DESCRIPTION:${ContentLine.escapeText(summary.ifBlank { "Reminder" })}")
+            line(
+                when {
+                    minutes > 0 -> "TRIGGER:-PT${minutes}M"
+                    minutes < 0 -> "TRIGGER:PT${-minutes}M"
+                    else -> "TRIGGER:PT0S"
+                },
+            )
+            line("END:VALARM")
+        }
+
         line("BEGIN:VCALENDAR")
         line("VERSION:2.0")
         line("PRODID:$PRODID")
@@ -47,21 +62,7 @@ object IcsWriter {
             if (e.sequence > 0) line("SEQUENCE:${e.sequence}")
             if (e.cancelled) line("STATUS:CANCELLED")
             e.extra?.split('\n')?.filter { it.isNotBlank() }?.forEach(::line)
-            val reminder = e.reminderMinutes
-            if (reminder != null) {
-                line("BEGIN:VALARM")
-                line("ACTION:DISPLAY")
-                line("DESCRIPTION:${ContentLine.escapeText(e.summary.ifBlank { "Reminder" })}")
-                // Negative minutes lie after the start: "at 9:00 on the day" of an all-day event is PT540M.
-                line(
-                    when {
-                        reminder > 0 -> "TRIGGER:-PT${reminder}M"
-                        reminder < 0 -> "TRIGGER:PT${-reminder}M"
-                        else -> "TRIGGER:PT0S"
-                    },
-                )
-                line("END:VALARM")
-            }
+            e.reminders.forEach { alarm(it, e.summary) }
             line("END:VEVENT")
         }
         for (t in todos) {
@@ -71,6 +72,7 @@ object IcsWriter {
             line("SUMMARY:${ContentLine.escapeText(t.summary)}")
             if (t.description.isNotEmpty()) line("DESCRIPTION:${ContentLine.escapeText(t.description)}")
             t.calendar?.let { line("X-CELANDER-CALENDAR:${ContentLine.escapeText(it)}") }
+            t.calendarColor?.let { line("X-CELANDER-CALENDAR-COLOR:$it") }
             // The due moment is the person's wall clock ("floating"): no zone, like in the app.
             t.due?.let { date ->
                 if (t.dueTime == null) line("DUE;VALUE=DATE:${date.format(DateTimeFormatter.BASIC_ISO_DATE)}")
@@ -78,19 +80,7 @@ object IcsWriter {
             }
             line(if (t.completed) "STATUS:COMPLETED" else "STATUS:NEEDS-ACTION")
             if (t.completed) t.completedAt?.let { line("COMPLETED:${ICalDates.formatUtc(it)}") }
-            for (minutes in t.reminders) {
-                line("BEGIN:VALARM")
-                line("ACTION:DISPLAY")
-                line("DESCRIPTION:${ContentLine.escapeText(t.summary.ifBlank { "Reminder" })}")
-                line(
-                    when {
-                        minutes > 0 -> "TRIGGER:-PT${minutes}M"
-                        minutes < 0 -> "TRIGGER:PT${-minutes}M"
-                        else -> "TRIGGER:PT0S"
-                    },
-                )
-                line("END:VALARM")
-            }
+            t.reminders.forEach { alarm(it, t.summary) }
             line("END:VTODO")
         }
         line("END:VCALENDAR")

@@ -233,6 +233,15 @@ object SeriesEdits {
         return exceptions.filter { it.originalStart in produced }
     }
 
+    /** Which of [keys] are occurrences the rule of [event] produces. */
+    fun producedKeys(event: Event, keys: List<Long>): Set<Long> {
+        // Keys from before a timed series became all-day are moments, far beyond any day.
+        val possible = if (event.allDay) keys.filter { it in -MAX_EPOCH_DAY..MAX_EPOCH_DAY } else keys
+        return stillInSeries(event, possible.map { EventException(eventId = event.id, originalStart = it) }).map { it.originalStart }.toSet()
+    }
+
+    private const val MAX_EPOCH_DAY = 3_000_000L
+
     private fun normalizedRule(event: Event): RRule? {
         val rule = RRule.parse(event.rrule ?: return null) ?: return null
         val day = event.timing.startDate((event.timing as? EventTiming.Timed)?.zone ?: ZoneOffset.UTC).dayOfWeek

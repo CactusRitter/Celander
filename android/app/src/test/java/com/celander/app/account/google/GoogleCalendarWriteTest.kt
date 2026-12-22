@@ -85,4 +85,39 @@ class GoogleCalendarWriteTest {
         assertEquals("\"7\"", write.etag)
         assertEquals(ms("2026-11-18T10:00:00Z"), write.updated)
     }
+
+    private fun written(reminders: List<Int>, update: Boolean = false): JsonObject = GoogleCalendarMapper.toJson(
+        ICalEvent(uid = "u", summary = "Trip", start = 0, end = 86_400_000L, allDay = true, timeZone = "UTC"), reminders, update,
+    )
+
+    private fun popups(json: JsonObject) = json["reminders"]!!.jsonObject["overrides"]!!.jsonArray.map { it.jsonObject.str("minutes")!!.toInt() }
+
+    /** What another device reads of an event written like this. */
+    private fun read(json: JsonObject) = GoogleCalendarMapper.event(JsonObject(json + ("id" to JsonPrimitive("g1"))), "UTC")!!.reminders
+
+    @Test
+    fun remindersGoogleRefusesTravelApartAndComeBack() {
+        // On the day at 9:00, the day before at 18:00, five weeks before.
+        val reminders = listOf(-540, 360, 50_400)
+        val json = written(reminders)
+        assertEquals("only what Google takes (0 to 40320 minutes)", listOf(360), popups(json))
+        assertEquals(listOf(50_400, 360, -540), read(json))
+        assertEquals(listOf(40_320, 0), read(written(listOf(0, 40_320))))
+        assertNull("nothing to note apart", written(listOf(0, 40_320))["extendedProperties"])
+        val many = listOf(1, 2, 3, 4, 5, 6, 7)
+        assertEquals(5, popups(written(many)).size)
+        assertEquals(many.reversed(), read(written(many)))
+    }
+
+    @Test
+    fun aRemovedReminderDoesNotComeBackFromTheProperty() {
+        val before = written(listOf(-540, 360))
+        val patch = written(listOf(360), update = true)
+        // Google merges a patch into the event, property by property.
+        val merged = JsonObject(before + patch)
+        assertEquals(listOf(360), read(merged))
+        // An occurrence carries no properties of its own.
+        val occurrence = ICalEvent(uid = "u", start = 0, end = 1, allDay = false, timeZone = "UTC", recurrenceId = 0)
+        assertNull(GoogleCalendarMapper.toJson(occurrence, listOf(-540))["extendedProperties"])
+    }
 }

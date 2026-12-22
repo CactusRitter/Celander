@@ -96,6 +96,15 @@ object OccurrenceCalculator {
             }
         }
 
+    /** Whether [event], as a series all of it, was over before [at]. */
+    fun endsBefore(event: Event, at: Instant): Boolean {
+        val rule = event.rrule?.let(RRule::parse) ?: return event.timing.endInstant(ZoneOffset.UTC).isBefore(at)
+        return seriesKeys(event, rule, emptySet(), at, at.plus(Duration.ofDays(FAR_DAYS)), limit = 1).isEmpty()
+    }
+
+    /** Longer than any interval between two occurrences that makes sense. */
+    private const val FAR_DAYS = 36_500L
+
     fun single(event: Event, calendar: CalendarInfo): EventOccurrence = EventOccurrence(
         event = event,
         calendar = calendar,

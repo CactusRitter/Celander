@@ -25,6 +25,9 @@ interface AccountSyncScheduler {
     /** Runs the sync once after [delayMillis] when online. A run already waiting is kept: a burst of changes leads to one run. */
     fun requestSoon(delayMillis: Long)
 
+    /** Runs the sync again after [delayMillis], also when called from within a running one (which [requestSoon] would not add to). */
+    fun requestFollowUp(delayMillis: Long)
+
     /** The sync every [PERIODIC_MINUTES] minutes (the least Android allows) while at least one account is connected. */
     fun schedulePeriodic()
 
@@ -45,13 +48,17 @@ class WorkManagerAccountSyncScheduler @Inject constructor(
 
     private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-    override fun requestSoon(delayMillis: Long) {
+    override fun requestSoon(delayMillis: Long) = enqueue(delayMillis, ExistingWorkPolicy.KEEP)
+
+    override fun requestFollowUp(delayMillis: Long) = enqueue(delayMillis, ExistingWorkPolicy.APPEND_OR_REPLACE)
+
+    private fun enqueue(delayMillis: Long, policy: ExistingWorkPolicy) {
         val request = OneTimeWorkRequestBuilder<AccountSyncWorker>()
             .setConstraints(online)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
             .setInitialDelay(delayMillis.coerceAtLeast(0), TimeUnit.MILLISECONDS)
             .build()
-        workManager.enqueueUniqueWork(ONE_TIME, ExistingWorkPolicy.KEEP, request)
+        workManager.enqueueUniqueWork(ONE_TIME, policy, request)
     }
 
     override fun schedulePeriodic() {
@@ -83,12 +90,17 @@ interface AccountSyncEntryPoint {
 
 /**
  * Syncs every connected account in the background, with the app closed too. Widgets and reminders follow by themselves:
- * they watch the database that the sync writes to. A passing problem (offline, server error) makes WorkManager retry; an
- * account that must sign in again does not (its status says so in Settings).
+ * they watch the database that the sync writes to. A passing problem (offline, server error) makes WorkManager retry, but only
+ * a few times: it waits longer after each one, up to five hours, and an account that always fails (a subscription whose server
+ * is gone) would slow down all the others. After that the next regular run is soon enough.
  */
 class AccountSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val accounts = EntryPointAccessors.fromApplication(applicationContext, AccountSyncEntryPoint::class.java).accounts()
-        return if (accounts.syncAll()) Result.retry() else Result.success()
+        return if (accounts.syncAll() && runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
+    }
+
+    private companion object {
+        const val MAX_RETRIES = 3
     }
 }

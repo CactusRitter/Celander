@@ -10,6 +10,7 @@ import com.ce.kit.auth.SignInOutcome
 import com.ce.kit.auth.TokenStore
 import com.celander.app.core.database.AccountDao
 import com.celander.app.core.database.AccountEntity
+import com.celander.app.core.database.RefusedChange
 import com.celander.app.core.model.AccountStatus
 import com.celander.app.core.model.AccountType
 import com.celander.app.task.google.GoogleTasksConnection
@@ -165,12 +166,32 @@ class AccountRepository @Inject constructor(
         }
     }
 
-    suspend fun syncAccount(id: Long): SyncOutcome = lock.withLock { sync.sync(id).also { AppLog.i("accounts", "sync of account $id: $it") } }
+    suspend fun syncAccount(id: Long): SyncOutcome {
+        val outcome = lock.withLock { sync.sync(id) }
+        AppLog.i("accounts", "sync of account $id: " + if (outcome is SyncOutcome.Done) "Done" else outcome.toString())
+        (outcome as? SyncOutcome.Done)?.againIn?.let(scheduler::requestFollowUp)
+        return outcome
+    }
+
+    /** The changes made here that the servers refused, see [EventSend.isParked]. */
+    val refusedChanges: Flow<List<RefusedChange>> = dao.observeRefused()
+
+    /** Sends the refused changes of an account once more, at the user's wish. */
+    suspend fun retryRefused(id: Long): SyncOutcome {
+        lock.withLock { dao.clearRefused(id) }
+        return syncAccount(id)
+    }
+
+    /** Gives up the refused changes of an account: its server's version comes back. */
+    suspend fun discardRefused(id: Long): SyncOutcome {
+        lock.withLock { sync.discardRefused(id) }
+        return syncAccount(id)
+    }
 
     /** Syncs every account (one after the other). True when a passing problem (offline, server error) means it should be tried again. */
     suspend fun syncAll(): Boolean {
         var retry = false
-        dao.accounts().forEach { if (syncAccount(it.id) is SyncOutcome.Failed) retry = true }
+        dao.accounts().forEach { if ((syncAccount(it.id) as? SyncOutcome.Failed)?.passing == true) retry = true }
         return retry
     }
 

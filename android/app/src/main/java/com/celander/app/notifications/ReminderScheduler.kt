@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.content.edit
 import com.ce.kit.log.AppLog
 import com.ce.kit.places.Crossing
+import com.celander.app.MainActivity
 import com.celander.app.core.database.CalendarDao
 import com.celander.app.core.database.CelanderDatabase
 import com.celander.app.core.database.EventDao
@@ -209,7 +210,7 @@ class ReminderScheduler @Inject constructor(
     private suspend fun scheduleNext(now: Instant) {
         val handledUntil = lastHandled(now)
         val next = plan(handledUntil, wallClockStart(handledUntil), now.plus(HORIZON), now).firstOrNull()?.triggerAt
-        setAlarm(next ?: now.plus(HORIZON))
+        setAlarm(next ?: now.plus(HORIZON), now)
     }
 
     /** Reminders in (`after`, `until`] that were not handled yet; wall-clock ones from [wallClockAfter]. */
@@ -257,7 +258,13 @@ class ReminderScheduler @Inject constructor(
         }
     }
 
-    private fun setAlarm(at: Instant) {
+    /**
+     * Some phones (ColorOS) deliver exact alarms only every five minutes: too early, and when the alarm is set again, minutes too
+     * late. An alarm clock is the one kind they leave alone, so the last stretch is set as one. Only that: while one is set the
+     * status bar shows an alarm. It takes the place of the earlier alarm and is itself replaced by the next, as they all share
+     * one intent.
+     */
+    private fun setAlarm(at: Instant, now: Instant) {
         val alarms = context.getSystemService(AlarmManager::class.java)
         val intent = PendingIntent.getBroadcast(
             context,
@@ -266,14 +273,20 @@ class ReminderScheduler @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val exact = canScheduleExact(alarms)
-        AppLog.i("reminders", "next alarm at $at (${if (exact) "exact" else "approximate: no exact-alarm permission"})")
-        if (exact) {
+        val clock = exact && isLastStretch(now, at)
+        AppLog.i("reminders", "next alarm at $at (${if (clock) "alarm clock" else if (exact) "exact" else "approximate: no exact-alarm permission"})")
+        if (clock) {
+            alarms.setAlarmClock(AlarmManager.AlarmClockInfo(at.toEpochMilli(), openApp()), intent)
+        } else if (exact) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
         } else {
             // Without permission the system may deliver a few minutes late; the settings say so.
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
         }
     }
+
+    /** Where a tap on the alarm in the system's clock leads. */
+    private fun openApp(): PendingIntent = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
 
     companion object {
         private const val PREFS = "reminders"
@@ -300,6 +313,11 @@ class ReminderScheduler @Inject constructor(
         /** Ends the key of a reminder at a place. */
         private const val PLACE_KEY = ":place:0"
         val PLACE_REST: Duration = Duration.ofHours(1)
+
+        private val LAST_STRETCH: Duration = Duration.ofMinutes(5)
+
+        /** Whether an alarm at [at] is so near at [now] that being off by minutes would make it late; not for one that is due already. */
+        fun isLastStretch(now: Instant, at: Instant): Boolean = at.isAfter(now) && Duration.between(now, at) < LAST_STRETCH
 
         fun canScheduleExact(alarms: AlarmManager): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
     }

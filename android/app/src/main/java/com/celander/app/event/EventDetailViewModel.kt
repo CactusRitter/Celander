@@ -8,6 +8,7 @@ import com.celander.app.calendar.data.CalendarsRepository
 import com.celander.app.core.model.EventAccess
 import com.celander.app.core.model.EventException
 import com.celander.app.core.model.EventOccurrence
+import com.celander.app.core.model.ReadOnlyReason
 import com.celander.app.core.model.SeriesCapabilities
 import com.celander.app.core.recurrence.OccurrenceCalculator
 import com.celander.app.core.recurrence.SeriesScope
@@ -75,7 +76,9 @@ class EventDetailViewModel @Inject constructor(
                     } else {
                         OccurrenceCalculator.single(loaded.event, calendar)
                     }
-                    EventDetailUiState.Ready(occurrence, loaded.exceptions, loaded.access, loaded.capabilities)
+                    // A change in such a calendar would never get to its server and would only hide what happens there.
+                    val access = if (calendar.writable) loaded.access else EventAccess(canEdit = false, canDelete = false, reason = ReadOnlyReason.CALENDAR)
+                    EventDetailUiState.Ready(occurrence, loaded.exceptions, access, loaded.capabilities)
                 }
             }
         }

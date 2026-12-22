@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,7 +48,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.celander.app.R
 import com.celander.app.calendar.agenda.AgendaView
 import com.celander.app.calendar.components.LocalCompletingTasks
@@ -85,7 +89,11 @@ fun HomeScreen(
     onOpenCalendars: () -> Unit,
     onOpenAccounts: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
+    accountNotice: AccountNotice = hiltViewModel(),
 ) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(accountNotice, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { accountNotice.tell() } }
+    LaunchedEffect(accountNotice) { accountNotice.openAccounts.collect { onOpenAccounts() } }
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val now by viewModel.now.collectAsStateWithLifecycle()
     val completingTasks by viewModel.completingTasks.collectAsStateWithLifecycle()

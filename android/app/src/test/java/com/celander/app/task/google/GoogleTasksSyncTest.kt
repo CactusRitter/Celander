@@ -1,7 +1,9 @@
 package com.celander.app.task.google
 
+import org.junit.Assert.assertFalse
 import android.content.Context
 import com.celander.app.core.database.TaskEntity
+import com.celander.app.core.database.toModel
 import com.celander.app.core.googletasks.GoogleTaskMapper
 import com.celander.app.core.model.CalendarSource
 import com.celander.app.core.model.Task
@@ -587,5 +589,82 @@ class GoogleTasksSyncTest {
 
     private companion object {
         const val EMAIL = "me@example.com"
+    }
+
+    // --- Repeating tasks checked off in Google's own apps ---
+
+    private fun weekly(done: Boolean = false, day: Int = 23, title: String = "Bins") = Task(
+        calendarId = 0, title = title, dueDate = LocalDate.of(2026, 10, day), rrule = "FREQ=WEEKLY", done = done,
+    )
+
+    private suspend fun addWeekly(): String {
+        sync.run()
+        tasks.create(weekly().copy(calendarId = calendarOf("L1")))
+        sync.run()
+        return server.live("L1").single().id
+    }
+
+    private fun checkOff(remoteId: String) = server.serverEdit(remoteId) { it.copy(status = GoogleTaskMapper.STATUS_DONE, completed = GoogleTaskMapper.formatTime(clock.millis)) }
+
+    private suspend fun open() = taskDao.getAll().filter { !it.done }.map { it.toModel().dueDate }
+
+    @Test
+    fun aRepeatingTaskCheckedOffAtGoogleGetsItsNextOne() = runBlocking {
+        val remoteId = addWeekly()
+        clock.advance(60_000)
+        checkOff(remoteId)
+        // Right away it is left alone: another device with Celander may be making the next one.
+        sync.run()
+        assertEquals(listOf(LocalDate.of(2026, 10, 23)), open())
+        clock.advance(60_000)
+        sync.run()
+        assertTrue(local(remoteId)!!.done)
+        assertEquals(listOf(LocalDate.of(2026, 10, 30)), open())
+        repeat(2) { sync.run() }
+        assertEquals(1, open().size)
+        assertEquals(2, server.live("L1").size)
+    }
+
+    @Test
+    fun theNextOneAnotherDeviceMadeIsEnough() = runBlocking {
+        val remoteId = addWeekly()
+        val notes = server.task(remoteId)!!.notes
+        clock.advance(60_000)
+        // Off for two weeks: the other device checked off two of them.
+        checkOff(remoteId)
+        server.serverAdd("L1", "Bins", notes = notes, due = "2026-10-30T00:00:00.000Z", completed = GoogleTaskMapper.formatTime(clock.millis))
+        server.serverAdd("L1", "Bins", notes = notes, due = "2026-11-06T00:00:00.000Z")
+        clock.advance(14 * 86_400_000L)
+        sync.run()
+        assertEquals(listOf(LocalDate.of(2026, 11, 6)), open())
+        assertEquals(3, taskDao.getAll().size)
+    }
+
+    @Test
+    fun checkedOnAgainAtGoogleTheNextOneGoes() = runBlocking {
+        val remoteId = addWeekly()
+        clock.advance(60_000)
+        checkOff(remoteId)
+        clock.advance(60_000)
+        sync.run()
+        assertEquals(listOf(LocalDate.of(2026, 10, 30)), open())
+        server.serverEdit(remoteId) { it.copy(status = GoogleTaskMapper.STATUS_OPEN, completed = null) }
+        clock.advance(60_000)
+        sync.run()
+        assertEquals(listOf(LocalDate.of(2026, 10, 23)), open())
+    }
+
+    @Test
+    fun aRepetitionThatWentOnIsRecognised() {
+        fun fields(day: Int, note: String = "[Celander: cada semana]", title: String = "Bins") = com.celander.app.core.googletasks.TaskFields(title, note, LocalDate.of(2026, 11, day), false, null)
+        val next = fields(6)
+        val continues = { other: com.celander.app.core.googletasks.TaskFields -> com.celander.app.task.TaskCompletion.continues(next, listOf(other)) }
+        assertTrue(continues(fields(6)))
+        assertTrue(continues(fields(13)))
+        assertTrue("counts down", com.celander.app.task.TaskCompletion.continues(fields(6, "[Celander: cada semana, 5 veces]"), listOf(fields(13, "[Celander: cada semana, 4 veces]"))))
+        assertFalse("an earlier one", continues(fields(5)))
+        assertFalse("another rule", continues(fields(13, "[Celander: cada día]")))
+        assertFalse("a plain task", continues(fields(13, "")))
+        assertFalse(continues(fields(13, title = "Paper")))
     }
 }

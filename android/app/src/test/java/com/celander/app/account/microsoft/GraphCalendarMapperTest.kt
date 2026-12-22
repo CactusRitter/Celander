@@ -185,4 +185,15 @@ class GraphCalendarMapperTest {
         assertEquals("2026-12-25T00:00:00", (body["end"] as JsonObject).text("dateTime"))
         assertEquals("UTC", (body["start"] as JsonObject).text("timeZone"))
     }
+
+    @Test
+    fun aReminderAfterTheStartIsLeftOutAndTheKeyComesBack() {
+        assertEquals(360, GraphCalendarMapper.reminder(listOf(-540, 360, 900)))
+        assertEquals(null, GraphCalendarMapper.reminder(listOf(-540)))
+        val ical = ICalEvent(uid = "u", summary = "Trip", start = 0, end = 86_400_000L, allDay = true, timeZone = "UTC")
+        val written = GraphCalendarMapper.withKey(GraphCalendarMapper.toJson(ical, listOf(-540)), "ce1")
+        assertEquals("false", (written["isReminderOn"] as kotlinx.serialization.json.JsonPrimitive).content)
+        val answer = kotlinx.serialization.json.JsonObject(written + ("id" to kotlinx.serialization.json.JsonPrimitive("m1")))
+        assertEquals("ce1", GraphCalendarMapper.event(answer)!!.key)
+    }
 }

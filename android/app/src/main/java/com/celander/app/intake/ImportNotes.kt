@@ -30,6 +30,13 @@ class ImportNotes @Inject constructor(
         prefs.edit().putString(uid, "$eventId:$createdAt:$sequence").apply()
     }
 
+    /** The event [from] is now in the row [to] (it went to a calendar of another account): an update of its invitation has to find it there. */
+    fun moved(from: Long, to: Long, createdAt: Long) {
+        for ((uid, value) in prefs.all) {
+            parse(value as? String)?.takeIf { it.eventId == from && it.createdAt == createdAt }?.let { put(uid, to, createdAt, it.sequence) }
+        }
+    }
+
     override fun of(eventId: Long, createdAt: Long): InviteOrigin? =
         prefs.all.mapNotNull { (uid, value) ->
             parse(value as? String)?.takeIf { it.eventId == eventId && it.createdAt == createdAt }?.let { InviteOrigin(uid, it.sequence) }

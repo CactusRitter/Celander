@@ -7,6 +7,13 @@ enum class AccountType {
 
     /** A calendar published as an .ics link: read only, fetched again every so often. */
     ICS_URL,
+    ;
+
+    /**
+     * Whether an event can go from one calendar of the account to another as it is, with its guests and attachments. Where it
+     * cannot, or between accounts, it is made anew in the other calendar and deleted in the first.
+     */
+    val movesEvents: Boolean get() = this == GOOGLE
 }
 
 /** How the last contact with an account went. */
