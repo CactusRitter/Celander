@@ -78,12 +78,7 @@ class IntakeActivity : ComponentActivity() {
         val initialSettings = runBlocking { settingsRepository.current() }
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialSettings)
-            val dark = settings.isDarkNow()
-            DisposableEffect(dark) {
-                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-                onDispose {}
-            }
+            com.ce.kit.ui.CeSystemBars(settings)
             val reduceMotion = settings.reduceMotion ||
                 Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
             CeTheme(settings) {

@@ -10,8 +10,8 @@ enum class WidthClass { COMPACT, MEDIUM, EXPANDED }
 
 /**
  * Size of the app's window in dp. On tablets, foldables and in split screen it says more than the
- * device's orientation, so layouts decide by it: side by side when wider than tall, more margin and
- * readable line lengths once the window is wider than a phone.
+ * device's orientation, so layouts decide by it: side by side when wider than tall, readable
+ * line lengths once the window is wider than a phone.
  */
 @Immutable
 data class WindowLayout(val width: Dp, val height: Dp) {
@@ -26,9 +26,6 @@ data class WindowLayout(val width: Dp, val height: Dp) {
 
     /** Wider than tall: panes go next to each other instead of one above the other. */
     val isLandscape: Boolean get() = width > height
-
-    /** Margin wide windows add around the home views, on top of the views' own padding. */
-    val extraGutter: Dp get() = if (isWide) 16.dp else 0.dp
 
     companion object {
         /** Used before the window is measured and in previews: a typical phone. */

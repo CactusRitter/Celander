@@ -55,8 +55,7 @@ class MainActivity : ComponentActivity() {
         val initialSettings = runBlocking { settingsRepository.current() }
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialSettings)
-            val dark = settings.isDarkNow()
-            SystemBars(dark)
+            com.ce.kit.ui.CeSystemBars(settings)
             CeTheme(settings) {
               CalendarEnvironment(reduceMotion = settings.reduceMotion || systemAnimationsOff()) {
                 CompositionLocalProvider(LocalKeyboardShortcuts provides keyboardShortcuts) {
@@ -64,15 +63,6 @@ class MainActivity : ComponentActivity() {
                 }
               }
             }
-        }
-    }
-
-    @Composable
-    private fun SystemBars(dark: Boolean) {
-        DisposableEffect(dark) {
-            val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-            enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            onDispose {}
         }
     }
 

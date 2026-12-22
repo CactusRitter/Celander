@@ -169,14 +169,11 @@ fun HomeScreen(
                 bottom = navBottom + Sizes.pillHeight + 12.dp * 2 + welcomeInset,
             )
             val horizontalInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-            // Wide windows (tablets) get a page margin around the views and the top bar.
-            val gutter = Modifier.padding(horizontal = LocalWindowLayout.current.extraGutter)
             // Where seven timeline columns fit side by side, the day view shows the whole week.
             val layoutDirection = LocalLayoutDirection.current
             val sideInsets = horizontalInsets.asPaddingValues()
             val dayShowsWeek = dayViewShowsWeek(
-                LocalWindowLayout.current.width - sideInsets.calculateLeftPadding(layoutDirection) - sideInsets.calculateRightPadding(layoutDirection) -
-                    LocalWindowLayout.current.extraGutter * 2,
+                LocalWindowLayout.current.width - sideInsets.calculateLeftPadding(layoutDirection) - sideInsets.calculateRightPadding(layoutDirection),
             )
 
             BackHandler(enabled = state.destination == HomeDestination.MONTH && state.monthPanelOpen) {
@@ -189,7 +186,7 @@ fun HomeScreen(
                 AnimatedContent(
                     targetState = state.destination,
                     transitionSpec = { destinationTransition(initialState, targetState, motion) },
-                    modifier = Modifier.fillMaxSize().windowInsetsPadding(horizontalInsets).then(gutter),
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(horizontalInsets),
                     label = "destination",
                 ) { destination ->
                     when (destination) {
@@ -298,7 +295,7 @@ fun HomeScreen(
             val agendaFirst = LocalDate.ofEpochDay(agendaFirstDate)
             val dayWeek = firstDay.takeIf { dayShowsWeek }
 
-            Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(horizontalInsets).then(gutter)) {
+            Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(horizontalInsets)) {
                 HomeTopBar(
                     title = heading(state.destination, state.selectedDate, agendaFirst, dayWeek, formats),
                     today = state.today,

@@ -14,7 +14,6 @@ class WindowLayoutTest {
         assertEquals(WidthClass.COMPACT, portrait.widthClass)
         assertFalse(portrait.isWide)
         assertFalse(portrait.isLandscape)
-        assertEquals(0.dp, portrait.extraGutter)
 
         // A phone turned sideways is wider than 600 dp but still a phone: landscape, not wide.
         val landscape = WindowLayout(891.dp, 411.dp)
@@ -23,12 +22,11 @@ class WindowLayoutTest {
     }
 
     @Test
-    fun tabletsAreWideWithAPageMargin() {
+    fun tabletsAreWide() {
         val portrait = WindowLayout(800.dp, 1280.dp)
         assertEquals(WidthClass.MEDIUM, portrait.widthClass)
         assertTrue(portrait.isWide)
         assertFalse(portrait.isLandscape)
-        assertEquals(16.dp, portrait.extraGutter)
 
         val landscape = WindowLayout(1280.dp, 800.dp)
         assertEquals(WidthClass.EXPANDED, landscape.widthClass)
