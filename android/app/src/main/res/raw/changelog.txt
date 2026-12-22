@@ -1,3 +1,6 @@
+## 3.4.0
+- An event has a bar at the bottom with its actions: Edit, Duplicate, Share and Delete, always in sight.
+
 ## 3.3.1
 - Google tasks reach your other devices sooner: Celander checks them every minute while it is open and about every 15 minutes when it is closed. What you add, change or delete is sent within seconds, or as soon as you leave the app.
 

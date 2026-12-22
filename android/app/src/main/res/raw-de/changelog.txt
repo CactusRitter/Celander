@@ -1,3 +1,6 @@
+## 3.4.0
+- Ein Termin hat unten eine Leiste mit seinen Aktionen: Bearbeiten, Duplizieren, Teilen und Löschen, immer sichtbar.
+
 ## 3.3.1
 - Google-Aufgaben kommen schneller auf deine anderen Geräte: Celander prüft sie jede Minute, solange die App offen ist, und etwa alle 15 Minuten, wenn sie geschlossen ist. Was du hinzufügst, änderst oder löschst, wird in wenigen Sekunden gesendet oder sobald du die App verlässt.
 
