@@ -1,3 +1,7 @@
+## 3.6.0
+- Tableta: el calendario y los botones de arriba quedan a la misma distancia del borde que en las demás apps Ce.
+- Diseño Brutalista: la sombra de los botones de arriba es cuadrada, como el botón. En los demás diseños esa sombra ya no se corta en círculo.
+
 ## 3.5.0
 - Los Ajustes tienen los mismos iconos y palabras que en las otras apps Ce, sus botones se distinguen bien y las páginas largas llegan hasta abajo.
 - El botón del menú está en el mismo sitio que el de volver de los Ajustes.

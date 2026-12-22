@@ -4,6 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 
+## 3.6.0 — 2026-12-22
 - Tableta: el calendario y los botones de arriba llegan a la misma distancia del borde que en las demás apps.
 - Diseño Brutalista: la sombra de los botones de arriba es cuadrada, como el botón, y no redonda. En los demás diseños esa sombra ya no se corta en círculo.
 

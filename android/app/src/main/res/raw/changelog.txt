@@ -1,3 +1,7 @@
+## 3.6.0
+- Tablet: the calendar and the buttons at the top keep the same distance from the edge as in the other Ce apps.
+- Brutalist look: the shadow of the buttons at the top is square, like the button. In the other looks that shadow is no longer cut into a circle.
+
 ## 3.5.0
 - Settings have the same icons and words as in the other Ce apps, their buttons are easy to tell apart, and long pages reach the bottom of the screen.
 - The menu button is in the same place as the back button of Settings.

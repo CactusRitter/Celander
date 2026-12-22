@@ -1,3 +1,7 @@
+## 3.6.0
+- Tablet: Der Kalender und die Knöpfe oben haben denselben Abstand zum Rand wie in den anderen Ce-Apps.
+- Design „Brutalist“: Der Schatten der Knöpfe oben ist eckig wie der Knopf. In den anderen Designs wird dieser Schatten nicht mehr rund abgeschnitten.
+
 ## 3.5.0
 - Die Einstellungen haben dieselben Symbole und Wörter wie in den anderen Ce-Apps, ihre Knöpfe sind gut zu erkennen, und lange Seiten reichen bis ganz nach unten.
 - Der Menüknopf ist an derselben Stelle wie der Zurück-Knopf der Einstellungen.
