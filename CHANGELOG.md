@@ -3,6 +3,11 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Ajustes: las tarjetas dejan ver el fondo, como en el resto de la app, y los botones para elegir tienen un borde que se nota. Las páginas largas siguen hasta el borde de abajo en vez de cortarse en seco.
+- Ajustes, igual en todas las apps: los mismos iconos en «Copia de seguridad» y «Diagnóstico», y los botones «Crear copia» y «Restaurar copia».
+- El botón del menú está en el mismo sitio que el de volver de Ajustes, y que en las otras apps.
+- En la tableta, la barra de acciones de un evento se queda en el centro con el tamaño del móvil.
+- Cuentas: la explicación va en su tarjeta y no suelta sobre el fondo.
 
 ## 3.4.2 — 2026-12-22
 - Avisos instantáneos: el servidor solo apunta un móvil a un calendario si Google o Microsoft confirman que la cuenta es suya (antes bastaba con conocer la dirección). Las versiones anteriores dejan de recibir cambios al instante hasta que se actualizan. Se registran una vez al día y no en cada arranque.

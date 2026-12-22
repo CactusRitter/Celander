@@ -186,21 +186,9 @@ fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewMo
             )
         } else if (account == null) {
             item(key = "intro") {
-                Text(
-                    stringResource(R.string.accounts_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.widthIn(max = Sizes.maxFormWidth).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                )
-            }
-            if (list.isEmpty()) {
-                item(key = "none") {
-                    Text(
-                        stringResource(R.string.accounts_summary_none),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.widthIn(max = Sizes.maxFormWidth).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                    )
+                SettingsCard(Modifier.widthIn(max = Sizes.maxFormWidth).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text(stringResource(R.string.accounts_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (list.isEmpty()) Text(stringResource(R.string.accounts_summary_none), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             list.forEachIndexed { index, row ->

@@ -404,7 +404,6 @@
 
     <!-- Settings › Design -->
     <string name="settings_design">Design</string>
-    <string name="settings_design_summary">%1$s · %2$s transparency</string>
     <string name="settings_appearance_summary">%1$s · %2$s transparency · %3$s</string>
     <string name="design_color">Color</string>
     <string name="design_color_summary">For buttons, selections and the background.</string>
@@ -539,8 +538,6 @@
     <!-- Shared design system: accents, designs, styles and in-app updates (as in Celander and Cemail) -->
 
     <!-- Settings: appearance, backup and updates (as in Cemail and Celander) -->
-    <string name="backup_import">Import</string>
-    <string name="backup_create">Create backup</string>
     <string name="backup_import_ics">Import .ics file</string>
     <string name="backup_create_title">What do you want to back up?</string>
     <string name="backup_create_confirm">Create</string>
@@ -676,4 +673,5 @@
     <string name="task_place_blocked">This device won’t remind you there: it isn’t allowed to use its location all the time.</string>
     <string name="task_place_allow">Allow</string>
     <string name="task_place_in_google">The place is saved in the task’s note in your Google account.</string>
+    <string name="settings_row_appearance_body">Light or dark, colour and glass</string>
 </resources>

@@ -401,7 +401,6 @@
 
     <!-- Settings › Design -->
     <string name="settings_design">Design</string>
-    <string name="settings_design_summary">%1$s · %2$s Transparenz</string>
     <string name="settings_appearance_summary">%1$s · %2$s Transparenz · %3$s</string>
     <string name="design_color">Farbe</string>
     <string name="design_color_summary">Für Schaltflächen, Auswahl und Hintergrund.</string>
@@ -536,8 +535,6 @@
     <!-- Shared design system: accents, designs, styles and in-app updates (as in Celander and Cemail) -->
 
     <!-- Settings: appearance, backup and updates (as in Cemail and Celander) -->
-    <string name="backup_import">Importieren</string>
-    <string name="backup_create">Sicherung erstellen</string>
     <string name="backup_import_ics">.ics-Datei importieren</string>
     <string name="backup_create_title">Was möchtest du sichern?</string>
     <string name="backup_create_confirm">Erstellen</string>
@@ -673,4 +670,5 @@
     <string name="task_place_blocked">Dieses Gerät erinnert dich dort nicht: Es darf den Standort nicht immer verwenden.</string>
     <string name="task_place_allow">Erlauben</string>
     <string name="task_place_in_google">Der Ort wird in der Notiz der Aufgabe in deinem Google-Konto gespeichert.</string>
+    <string name="settings_row_appearance_body">Hell oder dunkel, Farbe und Glas</string>
 </resources>

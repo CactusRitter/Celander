@@ -1,49 +1,28 @@
 package com.celander.app.settings
 
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Info
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.settings.SettingsDivider
 import com.ce.kit.ui.settings.orderedSettingsRows
 import com.ce.kit.ui.settings.SettingsChoiceRow
 import com.ce.kit.ui.settings.SettingsSwitchRow
 import com.ce.kit.ui.settings.SettingsRow
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,33 +33,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ce.kit.log.AppLog
 import com.celander.app.BuildConfig
-import com.ce.kit.log.CrashLog
-import com.celander.app.CelanderApp
 import com.celander.app.R
 import com.celander.app.core.model.CalendarSource
 import com.celander.app.core.model.CalendarView
@@ -90,36 +55,24 @@ import com.celander.app.core.ui.rememberFormats
 import com.celander.app.event.ReminderText
 import com.celander.app.notifications.rememberNotificationAccess
 import com.ce.kit.ui.settings.BigRow
-import com.ce.kit.ui.settings.ChoiceChip
 import com.ce.kit.ui.GlassDialog
 import com.ce.kit.ui.settings.IconBubble
 import com.ce.kit.ui.LocalMotion
 import com.ce.kit.ui.settings.SettingsCard
-import com.celander.app.ui.Sizes
 import com.ce.kit.ui.settings.SwitchRow
-import com.ce.kit.ui.TextAction
 import com.ce.kit.ui.WheelPicker
 import com.ce.kit.ui.glass.GlassKind
 import com.ce.kit.ui.glass.GlassSlider
-import com.ce.kit.ui.glass.bounceSpring
 import com.ce.kit.ui.glass.glass
-import com.ce.kit.ui.glass.glassSpring
-import com.ce.kit.ui.glass.pressScale
-import com.ce.kit.ui.glass.softBounceSpring
 import com.ce.kit.ui.settings.CeAppearanceActions
 import com.ce.kit.ui.theme.Accent
 import com.ce.kit.ui.BackupIcon
 import com.ce.kit.ui.DownloadIcon
-import com.ce.kit.ui.theme.LocalGlass
 import com.ce.kit.ui.PaletteIcon
 import com.ce.kit.ui.theme.Skin
 import com.ce.kit.ui.theme.ThemeMode
 import com.ce.kit.ui.theme.ThemeStyle
-import com.ce.kit.ui.theme.customPalette
-import java.text.NumberFormat
 import java.time.DayOfWeek
-import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /**
  * The screens of Settings: a short tree (main → section) walked with the Back button, like Cemail and Cenotes. A route is a
@@ -242,7 +195,6 @@ private fun MainPage(
     onRoute: (String) -> Unit,
     onOpenAccounts: () -> Unit,
 ) {
-    val colorName = settings.customHue?.let { stringResource(R.string.design_custom) } ?: stringResource(settings.accent.label)
     val weekStartName = when (settings.weekStart) {
         WeekStart.SYSTEM -> formats.capitalize(formats.weekdayLong(settings.firstDayOfWeek(formats.locale)))
         WeekStart.MONDAY -> formats.capitalize(formats.weekdayLong(DayOfWeek.MONDAY))
@@ -265,13 +217,13 @@ private fun MainPage(
         appearance = {
             Section(
                 stringResource(R.string.settings_section_appearance),
-                stringResource(R.string.settings_design_summary, colorName, NumberFormat.getPercentInstance().format(settings.transparency / 100.0)),
+                stringResource(R.string.settings_row_appearance_body),
                 PaletteIcon,
             ) { onRoute(SettingsRoute.APPEARANCE) }
         },
         backup = { Section(stringResource(R.string.backup), stringResource(R.string.backup_summary), BackupIcon) { onRoute(SettingsRoute.BACKUP) } },
         own = buildList {
-            add { Section(stringResource(R.string.settings_section_accounts), com.celander.app.account.ui.accountsSummary(), Icons.Outlined.Sync, onClick = onOpenAccounts) }
+            add { Section(stringResource(R.string.settings_section_accounts), com.celander.app.account.ui.accountsSummary(), Icons.Filled.Person, onClick = onOpenAccounts) }
             add { Section(stringResource(R.string.settings_section_calendar), calendarSummary, Icons.Outlined.CalendarMonth) { onRoute(SettingsRoute.CALENDAR) } }
             add { Section(stringResource(R.string.settings_section_reminders), remindersSummary, Icons.Outlined.Notifications) { onRoute(SettingsRoute.REMINDERS) } }
             // Sample data and "delete all data" are for testing only: debug builds, never the released app.
@@ -280,7 +232,7 @@ private fun MainPage(
             }
         },
         updates = { Section(stringResource(R.string.settings_section_updates), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), DownloadIcon) { onRoute(SettingsRoute.UPDATES) } },
-        diagnostics = { Section(stringResource(R.string.settings_section_diagnostics), stringResource(R.string.settings_row_diagnostics_body), Icons.Outlined.BugReport) { onRoute(SettingsRoute.DIAGNOSTICS) } },
+        diagnostics = { Section(stringResource(R.string.settings_section_diagnostics), stringResource(R.string.settings_row_diagnostics_body), Icons.Filled.Info) { onRoute(SettingsRoute.DIAGNOSTICS) } },
     )
     rows.forEach { it() }
 }
