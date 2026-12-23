@@ -1,5 +1,9 @@
 package com.celander.app.widget
 
+import com.ce.kit.widget.widgetRowLimit
+import com.ce.kit.widget.NARROW_WIDGET
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.LocalSize
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,12 +36,13 @@ import com.ce.kit.widget.WidgetTokens
 import com.ce.kit.widget.WidgetPage
 import com.ce.kit.widget.WidgetHeader
 import com.ce.kit.widget.WidgetAddButton
-import com.ce.kit.widget.MAX_LIST_ROWS
 import com.ce.kit.widget.MORE_ROW_ID
 import com.ce.kit.widget.widgetListEnd
 
 /** Tasks widget: open tasks grouped like in the app, checked off right on the home screen. */
 class TasksWidget : GlanceAppWidget() {
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val deps = context.widgetDeps()
         WidgetUpdater.scheduleNextDay(context)
@@ -69,12 +74,12 @@ private sealed interface TaskRow {
  * Open tasks in the app's groups; of the done ones only today's, so a tap by mistake can be undone.
  * Within the row limit, with a last row for the tasks that did not fit.
  */
-private fun taskRows(items: List<TaskItem>, today: LocalDate, zone: ZoneId): List<TaskRow> {
+private fun taskRows(items: List<TaskItem>, today: LocalDate, zone: ZoneId, limit: Int): List<TaskRow> {
     val recent = items.filter { !it.task.done || it.task.completedAt?.let { at -> Instant.ofEpochMilli(at).atZone(zone).toLocalDate() == today } == true }
     val sections = TaskGroups.build(recent, today)
     val grouped = sections.flatMap { section -> listOf(TaskRow.Header(section.group)) + section.items.map(TaskRow::Item) }
     val rows = if (sections.none { it.group != TaskGroup.DONE }) listOf(TaskRow.Empty) + grouped else grouped
-    val capped = capRows(rows, MAX_LIST_ROWS - 1) { it is TaskRow.Item }
+    val capped = capRows(rows, limit - 1) { it is TaskRow.Item }
     return if (capped.hidden > 0) capped.rows + TaskRow.More(capped.hidden) else capped.rows
 }
 
@@ -95,11 +100,12 @@ private fun TasksWidgetContent(context: Context, deps: WidgetEntryPoint, setting
             subtitle = resources.getQuantityString(R.plurals.widget_tasks_open, open, open),
             colors = colors,
             sideSlots = 1,
-            leading = {},
+            leading = if (LocalSize.current.width < NARROW_WIDGET) null else { {} },
             onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.TASKS, null)),
             trailing = { WidgetAddButton(resources.getString(R.string.editor_new_task), colors, actionStartActivity(WidgetIntents.newTask(context))) },
         )
-        val rows = items?.let { taskRows(it, today, zone) }.orEmpty()
+        val limit = widgetRowLimit()
+        val rows = items?.let { taskRows(it, today, zone, limit) }.orEmpty()
         LazyColumn(GlanceModifier.fillMaxSize()) {
             items(rows, itemId = { row ->
                 when (row) {

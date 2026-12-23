@@ -1,5 +1,9 @@
 package com.celander.app.widget
 
+import com.ce.kit.widget.widgetRowLimit
+import com.ce.kit.widget.NARROW_WIDGET
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.LocalSize
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,7 +43,6 @@ import com.ce.kit.widget.WidgetTokens
 import com.ce.kit.widget.WidgetPage
 import com.ce.kit.widget.WidgetHeader
 import com.ce.kit.widget.WidgetAddButton
-import com.ce.kit.widget.MAX_LIST_ROWS
 import com.ce.kit.widget.MORE_ROW_ID
 import com.ce.kit.widget.widgetListEnd
 
@@ -48,6 +51,8 @@ import com.ce.kit.widget.widgetListEnd
  * with events and tasks that can be checked off right there.
  */
 class AgendaWidget : GlanceAppWidget() {
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val deps = context.widgetDeps()
         WidgetUpdater.scheduleNextDay(context)
@@ -120,8 +125,8 @@ private fun lineDate(line: AgendaLine): LocalDate? = when (line) {
 }
 
 /** [lines] within the row limit, ending in a [AgendaLine.More] when entries did not fit. */
-private fun cappedLines(lines: List<AgendaLine>, today: LocalDate): List<AgendaLine> {
-    val capped = capRows(lines, MAX_LIST_ROWS - 1) { it is AgendaLine.Event || it is AgendaLine.Task }
+private fun cappedLines(lines: List<AgendaLine>, today: LocalDate, limit: Int): List<AgendaLine> {
+    val capped = capRows(lines, limit - 1) { it is AgendaLine.Event || it is AgendaLine.Task }
     if (capped.hidden == 0) return capped.rows
     val firstHidden = lines.getOrNull(capped.rows.size)?.let(::lineDate) ?: today
     return capped.rows + AgendaLine.More(capped.hidden, firstHidden)
@@ -140,16 +145,18 @@ private fun AgendaWidgetContent(context: Context, deps: WidgetEntryPoint, settin
     val resources = context.resources
 
     WidgetPage(colors) {
+        val narrow = LocalSize.current.width < NARROW_WIDGET
         WidgetHeader(
             title = resources.getString(R.string.view_agenda),
-            subtitle = formats.capitalize(today.format(formats.monthYear)),
+            subtitle = formats.capitalize(today.format(if (narrow) formats.monthYearShort else formats.monthYear)),
             colors = colors,
             sideSlots = 1,
-            leading = {},
+            leading = if (narrow) null else { {} },
             onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.AGENDA, today)),
             trailing = { WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, today))) },
         )
-        val lines = window?.let { cappedLines(agendaLines(it, today, end, zone, openTasks), today) }.orEmpty()
+        val limit = widgetRowLimit()
+        val lines = window?.let { cappedLines(agendaLines(it, today, end, zone, openTasks), today, limit) }.orEmpty()
         LazyColumn(GlanceModifier.fillMaxSize()) {
             items(lines, itemId = ::lineId) { line ->
                 when (line) {
