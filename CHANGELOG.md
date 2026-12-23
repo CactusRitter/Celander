@@ -4,6 +4,8 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 
+- Brutalista: ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
+
 ## 3.7.0 — 2026-12-23
 - Widgets de Mes y Año pequeños: dicen qué mes o año es (antes no cabía) y enseñan las iniciales de los días en vez de nombres que se tocaban. Sin sitio para todo, quedan las flechas.
 - Las listas de los widgets (Agenda, Día y Tareas) llegan hasta el borde en vez de cortarse un poco antes; en el de Día estrecho, la fecha abreviada.
