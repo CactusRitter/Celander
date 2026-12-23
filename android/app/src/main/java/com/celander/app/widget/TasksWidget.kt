@@ -14,7 +14,6 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
-import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
@@ -29,6 +28,13 @@ import com.celander.app.task.TaskGroups
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.ce.kit.widget.WidgetTokens
+import com.ce.kit.widget.WidgetPage
+import com.ce.kit.widget.WidgetHeader
+import com.ce.kit.widget.WidgetAddButton
+import com.ce.kit.widget.MAX_LIST_ROWS
+import com.ce.kit.widget.MORE_ROW_ID
+import com.ce.kit.widget.widgetListEnd
 
 /** Tasks widget: open tasks grouped like in the app, checked off right on the home screen. */
 class TasksWidget : GlanceAppWidget() {
@@ -83,53 +89,53 @@ private fun TasksWidgetContent(context: Context, deps: WidgetEntryPoint, setting
     val resources = context.resources
     val open = items?.count { !it.task.done } ?: 0
 
-    WidgetCard(colors) {
-        Column(GlanceModifier.fillMaxSize().padding(horizontal = WidgetTokens.padding, vertical = 6.dp)) {
-            WidgetHeader(
-                title = resources.getString(R.string.view_tasks),
-                subtitle = resources.getQuantityString(R.plurals.widget_tasks_open, open, open),
-                colors = colors,
-                sideSlots = 1,
-                onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.TASKS, null)),
-                trailing = { WidgetAddButton(resources.getString(R.string.editor_new_task), colors, actionStartActivity(WidgetIntents.newTask(context))) },
-            )
-            val rows = items?.let { taskRows(it, today, zone) }.orEmpty()
-            LazyColumn(GlanceModifier.fillMaxSize()) {
-                items(rows, itemId = { row ->
-                    when (row) {
-                        is TaskRow.Header -> -2L - row.group.ordinal
-                        is TaskRow.Item -> row.item.task.id
-                        TaskRow.Empty -> -1L
-                        is TaskRow.More -> MORE_ROW_ID
-                    }
-                }) { row ->
-                    when (row) {
-                        is TaskRow.Header -> SectionHeader(
-                            resources.getString(groupLabel(row.group)),
-                            colors,
-                            color = if (row.group == TaskGroup.OVERDUE) colors.danger else colors.ink,
-                        )
-                        is TaskRow.Item -> TaskLine(
-                            context,
-                            row.item,
-                            colors = colors,
-                            formats = formats,
-                            due = dueLabel(resources, row.item, today, formats),
-                            overdue = !row.item.task.done && row.item.task.dueDate?.isBefore(today) == true,
-                        )
-                        TaskRow.Empty -> Text(
-                            resources.getString(R.string.widget_tasks_empty),
-                            style = TextStyle(color = colors.secondary, fontSize = WidgetTokens.bodySize),
-                            modifier = GlanceModifier.padding(vertical = 8.dp),
-                        )
-                        is TaskRow.More -> MoreLine(
-                            resources.getQuantityString(R.plurals.widget_more, row.count, row.count),
-                            colors,
-                            actionStartActivity(WidgetIntents.view(context, HomeDestination.TASKS, null)),
-                        )
-                    }
+    WidgetPage(colors) {
+        WidgetHeader(
+            title = resources.getString(R.string.view_tasks),
+            subtitle = resources.getQuantityString(R.plurals.widget_tasks_open, open, open),
+            colors = colors,
+            sideSlots = 1,
+            leading = {},
+            onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.TASKS, null)),
+            trailing = { WidgetAddButton(resources.getString(R.string.editor_new_task), colors, actionStartActivity(WidgetIntents.newTask(context))) },
+        )
+        val rows = items?.let { taskRows(it, today, zone) }.orEmpty()
+        LazyColumn(GlanceModifier.fillMaxSize()) {
+            items(rows, itemId = { row ->
+                when (row) {
+                    is TaskRow.Header -> -2L - row.group.ordinal
+                    is TaskRow.Item -> row.item.task.id
+                    TaskRow.Empty -> -1L
+                    is TaskRow.More -> MORE_ROW_ID
+                }
+            }) { row ->
+                when (row) {
+                    is TaskRow.Header -> SectionHeader(
+                        resources.getString(groupLabel(row.group)),
+                        colors,
+                        color = if (row.group == TaskGroup.OVERDUE) colors.danger else colors.ink,
+                    )
+                    is TaskRow.Item -> TaskLine(
+                        context,
+                        row.item,
+                        colors = colors,
+                        formats = formats,
+                        due = dueLabel(resources, row.item, today, formats),
+                        overdue = !row.item.task.done && row.item.task.dueDate?.isBefore(today) == true,
+                    )
+                    TaskRow.Empty -> Text(
+                        resources.getString(R.string.widget_tasks_empty),
+                        style = TextStyle(color = colors.secondary, fontSize = WidgetTokens.bodySize),
+                        modifier = GlanceModifier.padding(vertical = 8.dp),
+                    )
+                    is TaskRow.More -> MoreLine(
+                        resources.getQuantityString(R.plurals.widget_more, row.count, row.count),
+                        colors,
+                        actionStartActivity(WidgetIntents.view(context, HomeDestination.TASKS, null)),
+                    )
                 }
             }
+            widgetListEnd()
         }
     }
 }

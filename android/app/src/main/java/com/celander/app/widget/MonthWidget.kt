@@ -48,6 +48,14 @@ import com.celander.app.core.ui.Formats
 import com.celander.app.ui.MAX_GRID_FONT_SCALE
 import com.celander.app.settings.AppSettings
 import java.time.YearMonth
+import com.ce.kit.widget.NARROW_WIDGET
+import com.ce.kit.widget.WidgetTokens
+import com.ce.kit.widget.WidgetCard
+import com.ce.kit.widget.WidgetHeader
+import com.ce.kit.widget.WidgetIconButton
+import com.ce.kit.widget.WidgetAddButton
+import com.ce.kit.widget.gridHeaderHeight
+import com.ce.kit.widget.fittingTitle
 
 /** Month widget: the month grid of the reference Samsung widget, with paging and a day per tap. */
 class MonthWidget : GlanceAppWidget() {
@@ -117,14 +125,23 @@ private fun MonthWidgetContent(context: Context, deps: WidgetEntryPoint, setting
         Column(GlanceModifier.fillMaxSize().padding(horizontal = GridPaddingH, vertical = GridPaddingV)) {
             val fontScale = resources.configuration.fontScale.coerceAtMost(MAX_GRID_FONT_SCALE)
             val headerHeight = gridHeaderHeight(fontScale)
+            // Two buttons on each side leave a small widget no room for the month: there only the arrows stay.
+            val inner = LocalSize.current.width - GridPaddingH * 2
+            val roomy = inner - WidgetTokens.iconTarget * 4 >= MIN_TITLE_WIDTH
+            val slots = if (roomy) 2 else 1
             WidgetHeader(
-                title = formats.capitalize(shown.format(formats.monthYear)),
+                title = fittingTitle(
+                    context, inner - WidgetTokens.iconTarget * 2 * slots, if (LocalSize.current.width < NARROW_WIDGET) WidgetTokens.titleSizeNarrow else WidgetTokens.titleSize,
+                    formats.capitalize(shown.format(formats.monthYear)), formats.capitalize(shown.format(formats.monthYearShort)), formats.capitalize(shown.format(formats.monthShort)).trimEnd('.'),
+                ),
                 colors = colors,
-                sideSlots = 2,
+                sideSlots = slots,
                 height = headerHeight,
                 onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.MONTH, if (shown == current) today else shown.atDay(1))),
                 leading = {
-                    if (shown != current) {
+                    if (!roomy) {
+                        // Only the arrow.
+                    } else if (shown != current) {
                         WidgetIconButton(R.drawable.widget_ic_today, resources.getString(R.string.action_today), colors.ink, actionRunCallback<ShiftMonthAction>(actionParametersOf(ShiftMonthAction.ShiftKey to 0)))
                     } else {
                         Spacer(GlanceModifier.width(WidgetTokens.iconTarget))
@@ -133,7 +150,7 @@ private fun MonthWidgetContent(context: Context, deps: WidgetEntryPoint, setting
                 },
                 trailing = {
                     WidgetIconButton(R.drawable.widget_ic_chevron_right, resources.getString(R.string.action_next_month), colors.ink, actionRunCallback<ShiftMonthAction>(actionParametersOf(ShiftMonthAction.ShiftKey to 1)))
-                    WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, if (shown == current) today else shown.atDay(1))))
+                    if (roomy) WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, if (shown == current) today else shown.atDay(1))))
                 },
             )
             val size = LocalSize.current
@@ -147,6 +164,7 @@ private fun MonthWidgetContent(context: Context, deps: WidgetEntryPoint, setting
                 window = window,
                 zone = zone,
                 weekdayLabels = List(7) { formats.weekdayShort(firstDay.plus(it.toLong())).uppercase(formats.locale) },
+                weekdayInitials = List(7) { formats.weekdayNarrow(firstDay.plus(it.toLong())) },
                 untitled = resources.getString(R.string.untitled),
             )
             val layers = remember(spec, canvas, fontScale) { MonthGridRenderer.render(spec, canvas.width, canvas.height, WidgetPaints(canvas.density, fontScale)) }
@@ -214,4 +232,7 @@ internal fun GridLayers(layers: WidgetLayers, colors: WidgetColors) {
 }
 
 private val GridPaddingH = 10.dp
+
+/** What "Dec 2026" needs beside two buttons on each side. */
+private val MIN_TITLE_WIDTH = 72.dp
 private val GridPaddingV = 6.dp

@@ -8,6 +8,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
+import com.ce.kit.widget.listRowLimit
+import com.ce.kit.widget.MAX_LIST_ROWS
 
 /** The limits that keep widget updates within what the system accepts. */
 @RunWith(RobolectricTestRunner::class)

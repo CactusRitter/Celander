@@ -19,6 +19,7 @@ import androidx.core.graphics.withClip
 import androidx.glance.appwidget.LocalAppWidgetOptions
 import kotlin.math.min
 import kotlin.math.sqrt
+import com.ce.kit.widget.reportedSizes
 
 /**
  * A widget picture in separate layers. [ink], [sunday] and [accent] are alpha masks the launcher

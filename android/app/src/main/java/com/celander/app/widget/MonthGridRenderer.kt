@@ -26,6 +26,8 @@ internal data class MonthGridSpec(
     val zone: ZoneId,
     val weekdayLabels: List<String>,
     val untitled: String,
+    /** One letter per weekday, for columns too narrow for [weekdayLabels]. */
+    val weekdayInitials: List<String> = weekdayLabels,
 )
 
 /**
@@ -59,12 +61,13 @@ internal object MonthGridRenderer {
         // Weekday row.
         val weekdayPaint = paints.text(10.5f, WidgetPaints.Weight.MEDIUM, alpha = 0.7f, align = Paint.Align.CENTER)
         val sundayPaint = paints.text(10.5f, WidgetPaints.Weight.MEDIUM, align = Paint.Align.CENTER)
+        val labels = if (spec.weekdayLabels.all { weekdayPaint.measureText(it) <= colW - paints.dp(6f) }) spec.weekdayLabels else spec.weekdayInitials
         for (i in 0 until 7) {
             val x = weekColW + colW * (i + 0.5f)
             val baseline = headerH * 0.68f
             val isSunday = spec.firstDay.plus(i.toLong()) == DayOfWeek.SUNDAY
-            if (isSunday) layers.sundayCanvas.drawText(spec.weekdayLabels[i], x, baseline, sundayPaint)
-            else layers.inkCanvas.drawText(spec.weekdayLabels[i], x, baseline, weekdayPaint)
+            if (isSunday) layers.sundayCanvas.drawText(labels[i], x, baseline, sundayPaint)
+            else layers.inkCanvas.drawText(labels[i], x, baseline, weekdayPaint)
         }
 
         val gridStart = CalendarMath.monthGridStart(spec.month, spec.firstDay)

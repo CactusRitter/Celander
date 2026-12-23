@@ -35,6 +35,13 @@ import com.celander.app.core.ui.Formats
 import com.celander.app.settings.AppSettings
 import java.time.LocalDate
 import java.time.ZoneId
+import com.ce.kit.widget.WidgetTokens
+import com.ce.kit.widget.WidgetPage
+import com.ce.kit.widget.WidgetHeader
+import com.ce.kit.widget.WidgetAddButton
+import com.ce.kit.widget.MAX_LIST_ROWS
+import com.ce.kit.widget.MORE_ROW_ID
+import com.ce.kit.widget.widgetListEnd
 
 /**
  * Agenda widget: like the agenda in the app, every day with entries from today on, under its date,
@@ -132,36 +139,36 @@ private fun AgendaWidgetContent(context: Context, deps: WidgetEntryPoint, settin
     val colors = WidgetColors(settings)
     val resources = context.resources
 
-    WidgetCard(colors) {
-        Column(GlanceModifier.fillMaxSize().padding(horizontal = WidgetTokens.padding, vertical = 6.dp)) {
-            WidgetHeader(
-                title = resources.getString(R.string.view_agenda),
-                subtitle = formats.capitalize(today.format(formats.monthYear)),
-                colors = colors,
-                sideSlots = 1,
-                onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.AGENDA, today)),
-                trailing = { WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, today))) },
-            )
-            val lines = window?.let { cappedLines(agendaLines(it, today, end, zone, openTasks), today) }.orEmpty()
-            LazyColumn(GlanceModifier.fillMaxSize()) {
-                items(lines, itemId = ::lineId) { line ->
-                    when (line) {
-                        is AgendaLine.Header -> AgendaDayHeader(context, line, formats, colors, today)
-                        is AgendaLine.Event -> EventLine(context, line.occurrence, line.date, formats, zone, colors)
-                        is AgendaLine.Task -> TaskLine(context, line.item, colors, formats, showBar = true)
-                        AgendaLine.Empty -> Text(
-                            resources.getString(R.string.widget_agenda_empty),
-                            style = TextStyle(color = colors.secondary, fontSize = WidgetTokens.bodySize),
-                            modifier = GlanceModifier.padding(vertical = 6.dp),
-                        )
-                        is AgendaLine.More -> MoreLine(
-                            resources.getQuantityString(R.plurals.widget_more, line.count, line.count),
-                            colors,
-                            actionStartActivity(WidgetIntents.view(context, HomeDestination.AGENDA, line.date)),
-                        )
-                    }
+    WidgetPage(colors) {
+        WidgetHeader(
+            title = resources.getString(R.string.view_agenda),
+            subtitle = formats.capitalize(today.format(formats.monthYear)),
+            colors = colors,
+            sideSlots = 1,
+            leading = {},
+            onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.AGENDA, today)),
+            trailing = { WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, today))) },
+        )
+        val lines = window?.let { cappedLines(agendaLines(it, today, end, zone, openTasks), today) }.orEmpty()
+        LazyColumn(GlanceModifier.fillMaxSize()) {
+            items(lines, itemId = ::lineId) { line ->
+                when (line) {
+                    is AgendaLine.Header -> AgendaDayHeader(context, line, formats, colors, today)
+                    is AgendaLine.Event -> EventLine(context, line.occurrence, line.date, formats, zone, colors)
+                    is AgendaLine.Task -> TaskLine(context, line.item, colors, formats, showBar = true)
+                    AgendaLine.Empty -> Text(
+                        resources.getString(R.string.widget_agenda_empty),
+                        style = TextStyle(color = colors.secondary, fontSize = WidgetTokens.bodySize),
+                        modifier = GlanceModifier.padding(vertical = 6.dp),
+                    )
+                    is AgendaLine.More -> MoreLine(
+                        resources.getQuantityString(R.plurals.widget_more, line.count, line.count),
+                        colors,
+                        actionStartActivity(WidgetIntents.view(context, HomeDestination.AGENDA, line.date)),
+                    )
                 }
             }
+            widgetListEnd()
         }
     }
 }

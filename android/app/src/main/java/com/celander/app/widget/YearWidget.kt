@@ -42,6 +42,12 @@ import com.celander.app.ui.MAX_GRID_FONT_SCALE
 import com.celander.app.settings.AppSettings
 import java.time.LocalDate
 import java.time.YearMonth
+import com.ce.kit.widget.NARROW_WIDGET
+import com.ce.kit.widget.WidgetTokens
+import com.ce.kit.widget.WidgetCard
+import com.ce.kit.widget.WidgetHeader
+import com.ce.kit.widget.WidgetIconButton
+import com.ce.kit.widget.gridHeaderHeight
 
 /** Year widget: twelve small months, the current one highlighted; a month per tap. */
 class YearWidget : GlanceAppWidget() {
@@ -104,14 +110,18 @@ private fun YearWidgetContent(context: Context, deps: WidgetEntryPoint, settings
         Column(GlanceModifier.fillMaxSize().padding(horizontal = PaddingH, vertical = PaddingV)) {
             val fontScale = resources.configuration.fontScale.coerceAtMost(MAX_GRID_FONT_SCALE)
             val headerHeight = gridHeaderHeight(fontScale)
+            // As in the month widget: a small one keeps only the arrows.
+            val roomy = LocalSize.current.width >= NARROW_WIDGET
             WidgetHeader(
                 title = year.toString(),
                 colors = colors,
-                sideSlots = 2,
+                sideSlots = if (roomy) 2 else 1,
                 height = headerHeight,
                 onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.YEAR, if (year == today.year) today else start)),
                 leading = {
-                    if (year != today.year) {
+                    if (!roomy) {
+                        // Only the arrow.
+                    } else if (year != today.year) {
                         WidgetIconButton(R.drawable.widget_ic_today, resources.getString(R.string.action_today), colors.ink, actionRunCallback<ShiftYearAction>(actionParametersOf(ShiftYearAction.ShiftKey to 0)))
                     } else {
                         Spacer(GlanceModifier.width(WidgetTokens.iconTarget))
@@ -120,7 +130,7 @@ private fun YearWidgetContent(context: Context, deps: WidgetEntryPoint, settings
                 },
                 trailing = {
                     WidgetIconButton(R.drawable.widget_ic_chevron_right, resources.getString(R.string.action_next_year), colors.ink, actionRunCallback<ShiftYearAction>(actionParametersOf(ShiftYearAction.ShiftKey to 1)))
-                    Spacer(GlanceModifier.width(WidgetTokens.iconTarget))
+                    if (roomy) Spacer(GlanceModifier.width(WidgetTokens.iconTarget))
                 },
             )
             val size = LocalSize.current

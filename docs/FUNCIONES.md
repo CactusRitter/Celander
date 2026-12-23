@@ -106,12 +106,12 @@ Rutas relativas a `android/app/src/main/java/com/celander/app/`. Lo compartido: 
 - Con el reloj retrasado a mano o al arrancar no se reavisa lo ya mostrado (notifications/ReminderScheduler.kt)
 - Ajustes avisa de si las notificaciones están apagadas y de si los avisos pueden llegar tarde (sin alarmas exactas o app restringida), con toque para arreglarlo (notifications/ReminderStatus.kt)
 - 5 widgets: mes, día, año, agenda, tareas (widget/); atajos: evento, tarea, agenda
-- Widget Mes: pasar de mes con flechas, toque en un día abre ese día, título abre el mes, botón de nuevo evento; las tareas del día se marcan tocándolas en la rejilla (widget/MonthWidget.kt)
+- Widget Mes: pasar de mes con flechas, toque en un día abre ese día, título abre el mes, botón de nuevo evento; las tareas del día se marcan tocándolas en la rejilla; pequeño: el mes abreviado, las iniciales de los días y solo las flechas (widget/MonthWidget.kt)
 - Widget Día: franja de la semana para ver otro día (hoy la borra y vuelve a seguir la fecha), tarjeta grande con el evento en curso o el siguiente y debajo el resto del día con tareas marcables (widget/DayWidget.kt)
 - Widget Año: doce meses con los días con entradas marcados, flechas de año, toque en un mes lo abre en la app (widget/YearWidget.kt)
 - Widget Agenda: los próximos tres meses, hoy siempre; eventos y tareas marcables; toque en un día lo abre (widget/AgendaWidget.kt)
 - Widget Tareas: abiertas por grupos y las hechas hoy (para deshacer un toque), marcables; botón de nueva tarea (widget/TasksWidget.kt)
-- Los widgets se redibujan al cambiar datos o ajustes, a medianoche y al cambiar hora, zona o idioma; sus listas tienen tope de filas con «+N entradas más»; su transparencia tiene ajuste propio (widget/WidgetUpdater.kt)
+- Los widgets se redibujan al cambiar datos o ajustes, a medianoche y al cambiar hora, zona o idioma; sus listas tienen tope de filas con «+N entradas más»; su transparencia tiene ajuste propio (widget/WidgetUpdater.kt). La tarjeta, la cabecera y los botones son del kit (`com.ce.kit.widget`), y los de las otras apps Ce los copian
 - Atajos al mantener pulsado el icono: «Nuevo evento», «Nueva tarea» y «Agenda»; tocar un aviso o un widget abre la vista, el evento o el editor correspondiente (MainActivity.kt)
 
 ## Ajustes y datos

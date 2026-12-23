@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.ce.kit.widget.reportedSizes
 
 /** The sizes a launcher reports, each of which gets pictures and a list of its own. */
 @RunWith(RobolectricTestRunner::class)

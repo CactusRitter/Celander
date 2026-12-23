@@ -64,6 +64,16 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import com.ce.kit.widget.NARROW_WIDGET
+import com.ce.kit.widget.WidgetTokens
+import com.ce.kit.widget.WidgetPage
+import com.ce.kit.widget.WidgetHeader
+import com.ce.kit.widget.WidgetAddButton
+import com.ce.kit.widget.WidgetBar
+import com.ce.kit.widget.reportedSizes
+import com.ce.kit.widget.listRowLimit
+import com.ce.kit.widget.MORE_ROW_ID
+import com.ce.kit.widget.widgetListEnd
 
 /**
  * Day widget: one day in focus. A week strip to jump between days, for today a large card with the
@@ -202,39 +212,38 @@ private fun DayWidgetContent(context: Context, deps: WidgetEntryPoint, settings:
     val change = nextChange(timedToday, now)
     LaunchedEffect(change) { if (change != null) WidgetUpdater.scheduleRefresh(context, change) }
 
-    WidgetCard(colors) {
-        Column(GlanceModifier.fillMaxSize().padding(horizontal = WidgetTokens.padding, vertical = 6.dp)) {
-            WidgetHeader(
-                title = if (shown == today) resources.getString(R.string.today) else formats.capitalize(formats.weekdayLong(shown.dayOfWeek)),
-                subtitle = formats.capitalize(shown.format(if (shown == today) formats.dayLong else formats.dayMonthName)),
-                colors = colors,
-                sideSlots = 1,
-                onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.DAY, shown)),
-                trailing = { WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, shown))) },
-            )
-            if (LocalSize.current.height >= WEEK_STRIP_MIN_HEIGHT) WeekStrip(weekStart, today, shown, window, formats, colors)
-            // The card and the "more" row count against the limit; every reported size gets a list of its own.
-            val limit = listRowLimit(reportedSizes(LocalAppWidgetOptions.current).size) - if (featured != null) 1 else 0
-            val rows = window?.let { dayRows(it, shown, zone, openTasks, featured, limit) }.orEmpty()
-            LazyColumn(GlanceModifier.fillMaxSize()) {
-                if (featured != null) item(itemId = FEATURED_ID) { NowOrNextCard(context, featured, today, formats, zone, colors, now) }
-                items(rows, itemId = { rowId(it) }) { row ->
-                    when (row) {
-                        is DayRow.Event -> EventLine(context, row.occurrence, shown, formats, zone, colors)
-                        is DayRow.Task -> TaskLine(context, row.item, colors, formats, showBar = true)
-                        DayRow.Nothing -> Text(
-                            resources.getString(if (shown == today) R.string.widget_day_empty else R.string.widget_day_nothing),
-                            style = TextStyle(color = colors.secondary, fontSize = WidgetTokens.bodySize),
-                            modifier = GlanceModifier.padding(vertical = 10.dp),
-                        )
-                        is DayRow.More -> MoreLine(
-                            resources.getQuantityString(R.plurals.widget_more, row.count, row.count),
-                            colors,
-                            actionStartActivity(WidgetIntents.view(context, HomeDestination.DAY, shown)),
-                        )
-                    }
+    WidgetPage(colors) {
+        WidgetHeader(
+            title = if (shown == today) resources.getString(R.string.today) else formats.capitalize(formats.weekdayLong(shown.dayOfWeek)),
+            subtitle = formats.capitalize(shown.format(if (LocalSize.current.width < NARROW_WIDGET) formats.dayMonthShort else if (shown == today) formats.dayLong else formats.dayMonthName)),
+            colors = colors,
+            sideSlots = 1,
+            onTitle = actionStartActivity(WidgetIntents.view(context, HomeDestination.DAY, shown)),
+            trailing = { WidgetAddButton(resources.getString(R.string.action_new_event), colors, actionStartActivity(WidgetIntents.newEvent(context, shown))) },
+        )
+        if (LocalSize.current.height >= WEEK_STRIP_MIN_HEIGHT) WeekStrip(weekStart, today, shown, window, formats, colors)
+        // The card and the "more" row count against the limit; every reported size gets a list of its own.
+        val limit = listRowLimit(reportedSizes(LocalAppWidgetOptions.current).size) - if (featured != null) 1 else 0
+        val rows = window?.let { dayRows(it, shown, zone, openTasks, featured, limit) }.orEmpty()
+        LazyColumn(GlanceModifier.fillMaxSize()) {
+            if (featured != null) item(itemId = FEATURED_ID) { NowOrNextCard(context, featured, today, formats, zone, colors, now) }
+            items(rows, itemId = { rowId(it) }) { row ->
+                when (row) {
+                    is DayRow.Event -> EventLine(context, row.occurrence, shown, formats, zone, colors)
+                    is DayRow.Task -> TaskLine(context, row.item, colors, formats, showBar = true)
+                    DayRow.Nothing -> Text(
+                        resources.getString(if (shown == today) R.string.widget_day_empty else R.string.widget_day_nothing),
+                        style = TextStyle(color = colors.secondary, fontSize = WidgetTokens.bodySize),
+                        modifier = GlanceModifier.padding(vertical = 10.dp),
+                    )
+                    is DayRow.More -> MoreLine(
+                        resources.getQuantityString(R.plurals.widget_more, row.count, row.count),
+                        colors,
+                        actionStartActivity(WidgetIntents.view(context, HomeDestination.DAY, shown)),
+                    )
                 }
             }
+            widgetListEnd()
         }
     }
 }
@@ -331,7 +340,7 @@ internal fun EventLine(context: Context, occurrence: EventOccurrence, date: Loca
         GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(actionStartActivity(WidgetIntents.event(context, occurrence))),
         verticalAlignment = Alignment.Top,
     ) {
-        ColorBar(colors.calendar(occurrence.colorKey))
+        WidgetBar(colors.calendar(occurrence.colorKey))
         Spacer(GlanceModifier.width(10.dp))
         if (start != null) TimeColumn(start, colors, formats)
         Column(GlanceModifier.defaultWeight()) {
@@ -360,13 +369,13 @@ internal fun TaskLine(
     val time = task.dueTime?.takeIf { showBar }?.format(formats.time)
     Row(GlanceModifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showBar) {
-            ColorBar(colors.calendar(item.colorKey))
+            WidgetBar(colors.calendar(item.colorKey))
             Spacer(GlanceModifier.width(10.dp))
             if (time != null) TimeColumn(time, colors, formats)
         }
         val toggle = resources.getString(if (task.done) R.string.widget_task_reopen else R.string.widget_task_done, task.title)
         Box(
-            GlanceModifier.size(WidgetTokens.checkTarget)
+            GlanceModifier.size(TaskMark.target)
                 .clickable(actionRunCallback<ToggleTaskAction>(actionParametersOf(ToggleTaskAction.TaskIdKey to task.id, ToggleTaskAction.DoneKey to !task.done)))
                 .semantics { contentDescription = toggle },
             contentAlignment = Alignment.Center,
@@ -374,7 +383,7 @@ internal fun TaskLine(
             Image(
                 ImageProvider(if (task.done) R.drawable.widget_ic_task_done else R.drawable.widget_ic_task_open),
                 contentDescription = null,
-                modifier = GlanceModifier.size(WidgetTokens.check),
+                modifier = GlanceModifier.size(TaskMark.size),
                 colorFilter = ColorFilter.tint(colors.calendar(item.colorKey)),
             )
         }
@@ -408,13 +417,6 @@ private fun TimeColumn(time: String, colors: WidgetColors, formats: Formats) {
 
 private val TimeWidth24 = 52.dp
 private val TimeWidth12 = 74.dp
-
-@Composable
-private fun ColorBar(color: ColorProvider) {
-    Box(GlanceModifier.padding(top = 2.dp)) {
-        Box(GlanceModifier.width(WidgetTokens.bar).height(WidgetTokens.barHeight).background(color).cornerRadius(2.dp)) {}
-    }
-}
 
 /** "Today", "Tomorrow" or the date, with the time when the task has one. */
 internal fun dueLabel(resources: Resources, item: TaskItem, today: LocalDate, formats: Formats): String? {

@@ -4,6 +4,10 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 
+- Widgets de Mes y Año pequeños: dicen qué mes o año es (antes no cabía) y enseñan las iniciales de los días en vez de nombres que se tocaban. Sin sitio para todo, quedan las flechas.
+- Las listas de los widgets (Agenda, Día y Tareas) llegan hasta el borde en vez de cortarse un poco antes; en el de Día estrecho, la fecha abreviada.
+- La tarjeta, la cabecera y los botones de los widgets pasan a CeKit: las otras apps Ce los usan ahora con el mismo aspecto.
+
 ## 3.6.0 — 2026-12-22
 - Tableta: el calendario y los botones de arriba llegan a la misma distancia del borde que en las demás apps.
 - Diseño Brutalista: la sombra de los botones de arriba es cuadrada, como el botón, y no redonda. En los demás diseños esa sombra ya no se corta en círculo.
