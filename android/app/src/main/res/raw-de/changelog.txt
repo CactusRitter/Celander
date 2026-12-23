@@ -1,3 +1,7 @@
+## 3.8.0
+- Kleine Widgets für Agenda und Aufgaben schneiden die Zeile unter dem Titel nicht mehr ab.
+- Im Design „Brutalist“ ist unten rechts an Karten und Tasten keine dünne weiße Linie mehr zu sehen.
+
 ## 3.7.0
 - Kleine Monats- und Jahres-Widgets zeigen jetzt, um welchen Monat oder welches Jahr es geht, mit einem Buchstaben pro Wochentag statt Namen, die ineinanderliefen.
 - Die Listen in den Widgets Agenda, Tag und Aufgaben reichen bis zum Rand, statt kurz davor abgeschnitten zu werden.

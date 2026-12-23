@@ -1,3 +1,7 @@
+## 3.8.0
+- Los widgets de Agenda y Tareas pequeños ya no cortan la línea de debajo del título.
+- En Brutalista ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
+
 ## 3.7.0
 - Los widgets de Mes y Año pequeños dicen ahora qué mes o año enseñan, con la inicial de cada día en vez de nombres que se tocaban.
 - Las listas de los widgets de Agenda, Día y Tareas llegan hasta el borde en vez de cortarse un poco antes.

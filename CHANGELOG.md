@@ -4,6 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.
 
 ## Sin publicar
 
+## 3.8.0 — 2026-12-23
 - Widgets de Agenda y Tareas al tamaño mínimo: la segunda línea del título ya no se corta.
 - Brutalista: ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
 
