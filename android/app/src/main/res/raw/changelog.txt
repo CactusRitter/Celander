@@ -1,3 +1,7 @@
+## 3.7.0
+- Small Month and Year widgets now say which month or year they show, with one letter per weekday instead of names that ran into each other.
+- The lists in the Agenda, Day and Tasks widgets run down to the edge instead of being cut off just above it.
+
 ## 3.6.0
 - Tablet: the calendar and the buttons at the top keep the same distance from the edge as in the other Ce apps.
 - Brutalist look: the shadow of the buttons at the top is square, like the button. In the other looks that shadow is no longer cut into a circle.
