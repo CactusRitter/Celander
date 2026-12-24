@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+
+## 3.9.0 — 2026-12-24
 - Ajustes: lo que pasa por debajo de la cabecera al deslizar se desenfoca en vez de cortarse.
 - Al escribir en un campo, sube entero por encima del teclado en vez de quedar medio tapado.
 

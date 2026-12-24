@@ -1,3 +1,7 @@
+## 3.9.0
+- Einstellungen: Was beim Scrollen unter der Kopfzeile verschwindet, wird jetzt unscharf statt abgeschnitten.
+- Wenn du in ein Feld tippst, steigt es jetzt ganz über die Tastatur, statt halb verdeckt zu bleiben.
+
 ## 3.8.0
 - Kleine Widgets für Agenda und Aufgaben schneiden die Zeile unter dem Titel nicht mehr ab.
 - Im Design „Brutalist“ ist unten rechts an Karten und Tasten keine dünne weiße Linie mehr zu sehen.

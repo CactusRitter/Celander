@@ -1,3 +1,7 @@
+## 3.9.0
+- Ajustes: lo que pasa por debajo de la cabecera al deslizar se desenfoca en vez de cortarse.
+- Al escribir en un campo, sube entero por encima del teclado en vez de quedar medio tapado.
+
 ## 3.8.0
 - Los widgets de Agenda y Tareas pequeños ya no cortan la línea de debajo del título.
 - En Brutalista ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
