@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -80,10 +81,14 @@ interface CalendarDao {
 
 @Dao
 interface EventDao {
+    // Long readings are in a transaction: Android brings them in pieces, and an event deleted between two of them closed the
+    // app (seen in Cemail, 2026-12-25: "Couldn't read row 310").
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun restoreAll(events: List<EventEntity>)
 
     @Query("SELECT * FROM events WHERE calendarId = :calendarId")
+    @Transaction
     suspend fun getForCalendar(calendarId: Long): List<EventEntity>
 
     /**
@@ -106,6 +111,7 @@ interface EventDao {
         )
         """,
     )
+    @Transaction
     fun observeCandidates(startUtc: Long, endUtc: Long, firstDay: Long, lastDay: Long, includeHidden: Boolean): Flow<List<EventEntity>>
 
     @Query(
@@ -124,6 +130,7 @@ interface EventDao {
         )
         """,
     )
+    @Transaction
     suspend fun getCandidates(startUtc: Long, endUtc: Long, firstDay: Long, lastDay: Long, includeHidden: Boolean): List<EventEntity>
 
     @Query("SELECT * FROM events WHERE id = :id")
@@ -133,9 +140,11 @@ interface EventDao {
     fun observeById(id: Long): Flow<EventEntity?>
 
     @Query("SELECT * FROM events WHERE uid = :uid ORDER BY id")
+    @Transaction
     suspend fun getByUid(uid: String): List<EventEntity>
 
     @Query("SELECT * FROM events ORDER BY id")
+    @Transaction
     suspend fun getAll(): List<EventEntity>
 
     @Query("SELECT COUNT(*) FROM events")
@@ -150,6 +159,7 @@ interface EventDao {
         WHERE events_fts MATCH :match AND c.visible = 1 AND c.enabled = 1
         """,
     )
+    @Transaction
     suspend fun search(match: String): List<EventEntity>
 
     @Insert
@@ -168,6 +178,7 @@ interface EventDao {
     suspend fun deleteSamples()
 
     @Query("SELECT * FROM events WHERE id IN (:ids)")
+    @Transaction
     suspend fun getByIds(ids: List<Long>): List<EventEntity>
 }
 
@@ -177,15 +188,18 @@ interface ExceptionDao {
     suspend fun getForEvents(eventIds: List<Long>): List<EventExceptionEntity>
 
     @Query("SELECT * FROM event_exceptions")
+    @Transaction
     fun observeAll(): Flow<List<EventExceptionEntity>>
 
     @Query("SELECT * FROM event_exceptions")
+    @Transaction
     suspend fun getAll(): List<EventExceptionEntity>
 
     @Query("SELECT * FROM event_exceptions WHERE eventId = :eventId")
     suspend fun getForEvent(eventId: Long): List<EventExceptionEntity>
 
     @Query("SELECT * FROM event_exceptions WHERE eventId = :eventId")
+    @Transaction
     fun observeForEvent(eventId: Long): Flow<List<EventExceptionEntity>>
 
     /** Replaces an earlier exception of the same occurrence (the key is unique, the id is not known). */
