@@ -1,3 +1,6 @@
+## 3.9.1
+- Lectura más segura de las listas largas: Celander ya no puede cerrarse si se borra un evento en ese mismo momento.
+
 ## 3.9.0
 - Ajustes: lo que pasa por debajo de la cabecera al deslizar se desenfoca en vez de cortarse.
 - Al escribir en un campo, sube entero por encima del teclado en vez de quedar medio tapado.

@@ -1,3 +1,6 @@
+## 3.9.1
+- Safer reading of long lists: Celander can no longer close if an event is deleted at that very moment.
+
 ## 3.9.0
 - Settings: what passes under the header while you scroll is now blurred instead of cut off.
 - When you type in a field, it now rises completely above the keyboard instead of being half covered.

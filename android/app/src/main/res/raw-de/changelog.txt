@@ -1,3 +1,6 @@
+## 3.9.1
+- Lange Listen werden sicherer gelesen: Celander kann sich nicht mehr schließen, wenn genau dann ein Termin gelöscht wird.
+
 ## 3.9.0
 - Einstellungen: Was beim Scrollen unter der Kopfzeile verschwindet, wird jetzt unscharf statt abgeschnitten.
 - Wenn du in ein Feld tippst, steigt es jetzt ganz über die Tastatur, statt halb verdeckt zu bleiben.
