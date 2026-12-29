@@ -43,7 +43,7 @@ Rutas relativas a `android/app/src/main/java/com/celander/app/`. Lo compartido: 
 ## Eventos y tareas
 - Evento: todo el día, repetición y series, varios recordatorios (event/); ficha con `ActionPill` de CeKit abajo (Editar, Duplicar, Compartir, Eliminar) y los detalles desplazándose encima (event/EventDetailSheet.kt); sin Editar ni Eliminar en calendarios de solo lectura
 - El mismo editor sirve para evento y tarea y se puede cambiar de uno a otro al crear; los recordatorios por defecto cambian con el tipo y el calendario mientras no los hayas tocado a mano (event/EditorViewModel.kt)
-- Editor: cambios sin guardar piden confirmación solo si los hay, con una franja «¿Descartar los cambios?» dentro de la hoja; el borrador sobrevive a girar la pantalla o a que Android cierre la app (event/EditorSheet.kt)
+- Editor: cambios sin guardar piden confirmación solo si los hay, con una franja «¿Descartar los cambios?» dentro de la hoja, también si se toca otra cosa en un widget o un aviso (espera a que se cierre el editor); el borrador sobrevive a girar la pantalla o a que Android cierre la app (event/EditorSheet.kt)
 - Editor: fecha y hora con chips que abren selectores dentro de la hoja; la hora se elige con ruedas o escribiéndola («1433», «14:33», «9:07»; en 12 h respeta a. m./p. m.) (calendar/components/PickerGrids.kt)
 - Editor: al mover el inicio se mantiene la duración; un final anterior al inicio se corrige solo con un aviso; la duración por defecto de los eventos nuevos se cambia en Ajustes (event/EditorViewModel.kt)
 - Editor: color propio de cada evento entre 12 colores (el del calendario por defecto); el color propio es solo de este dispositivo (event/EditorFields.kt)

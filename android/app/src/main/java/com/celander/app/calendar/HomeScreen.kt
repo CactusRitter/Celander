@@ -409,6 +409,8 @@ fun HomeScreen(
                         zone = zone,
                         onSaved = viewModel::onEntrySaved,
                         onDismissed = viewModel::closeSheet,
+                        waiting = viewModel.waitingSheet.collectAsStateWithLifecycle().value,
+                        onKeepEditing = viewModel::keepEditing,
                     )
                 }
                 null -> Unit

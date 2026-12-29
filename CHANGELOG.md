@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Celander/Celander-x.y.z.apk`, sin reemplazar la anterior) y, desde la 2.1.2, se publica en GitHub (la app avisa leyendo la última release). Las versiones anteriores están en las releases de GitHub y en `res/raw*/changelog.txt`.
 
 ## Sin publicar
+- Si estás escribiendo un evento o una tarea y tocas otra cosa en un widget o un aviso, Celander pregunta antes de descartar los cambios. Antes se perdían sin avisar.
 - «Nuevo evento» desde un widget sale siempre delante. Si la app se había cerrado en segundo plano con los Ajustes abiertos, quedaba debajo de ellos; lo mismo al tocar un aviso, un evento o un día. También se cierran el menú y «Ir a fecha» si estaban abiertos.
 
 ## 3.9.1 — 2026-12-26

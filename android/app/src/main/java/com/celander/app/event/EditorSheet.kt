@@ -133,6 +133,9 @@ fun EditorSheet(
     viewModel: EditorViewModel = hiltViewModel(key = "editor"),
     /** Shown under the calendar chooser of an event, e.g. what else happens at that time. */
     notice: @Composable (EditorDraft) -> Unit = {},
+    /** Something else asked for from outside, to be shown once this closes; null when there is nothing. */
+    waiting: String? = null,
+    onKeepEditing: () -> Unit = {},
 ) {
     LaunchedEffect(request) { viewModel.open(request) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -147,6 +150,10 @@ fun EditorSheet(
             controller.close(force = true)
         }
     }
+
+    // Only once the draft is there is it known whether it has unsaved changes.
+    val loaded = state.draft != null
+    LaunchedEffect(waiting, loaded) { if (waiting != null && loaded) controller.close(force = false) }
 
     // Saving clears the draft right away; keep showing it while the sheet animates out.
     val draft = rememberLastNonNull(state.draft)
@@ -188,7 +195,10 @@ fun EditorSheet(
                 viewModel = viewModel,
                 notice = notice,
                 onClose = { controller.close(force = false) },
-                onKeepEditing = { askDiscard = false },
+                onKeepEditing = {
+                    askDiscard = false
+                    onKeepEditing()
+                },
                 onDiscard = { controller.close(force = true) },
             )
         }

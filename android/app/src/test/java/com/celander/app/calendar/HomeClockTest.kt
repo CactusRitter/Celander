@@ -1,5 +1,6 @@
 package com.celander.app.calendar
 
+import com.celander.app.calendar.EditorRequest
 import androidx.lifecycle.SavedStateHandle
 import com.celander.app.calendar.data.CalendarContentRepository
 import com.celander.app.core.time.TimeSource
@@ -169,6 +170,39 @@ class HomeClockTest {
         assertEquals(HomeDestination.DAY, home.awaitState { it.today == monday.plusDays(1) }.destination)
         // Read where the selection is kept: a later state could still be on its way to the screen.
         assertEquals("the day asked for stays", monday.toEpochDay(), savedState.get<Long>("selected_day"))
+    }
+
+    @Test
+    fun whatIsAskedForFromOutsideWaitsForTheOpenEditor() = runBlocking {
+        val clock = PhoneClock(LocalDateTime.of(2026, 10, 26, 9, 0).atZone(BERLIN).toInstant(), BERLIN)
+        val launches = LaunchRequests()
+        val home = home(clock, launches)
+        val editing = HomeSheet.Editor(EditorRequest.EditTask(7))
+        val asked = HomeSheet.Editor(EditorRequest.NewEvent(LocalDate.of(2026, 10, 26).toEpochDay()))
+        home.openSheet(editing)
+        home.awaitState { it.sheet == editing }
+
+        // Going on editing forgets it.
+        launches.open(asked)
+        main.scheduler.runCurrent()
+        assertEquals(HomeSheet.encode(asked), home.waitingSheet.value)
+        assertEquals(editing, home.awaitState { it.sheet != null }.sheet)
+        home.keepEditing()
+        assertNull(home.waitingSheet.value)
+
+        // Closing the editor opens it, once.
+        launches.open(asked)
+        main.scheduler.runCurrent()
+        home.closeSheet()
+        assertEquals(asked, home.awaitState { it.sheet != editing }.sheet)
+        home.closeSheet()
+        home.awaitState { it.sheet == null }
+
+        // An event that is only being looked at gives way at once.
+        home.openSheet(HomeSheet.EventDetail(3, 0))
+        launches.open(asked)
+        main.scheduler.runCurrent()
+        assertEquals(asked, home.awaitState { it.sheet is HomeSheet.Editor }.sheet)
     }
 
     private companion object {

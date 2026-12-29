@@ -97,7 +97,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             launchRequests.sheet.filterNotNull().collect { sheet ->
                 setSearchOpen(false)
-                openSheet(sheet)
+                openFromOutside(sheet)
                 launchRequests.consume()
             }
         }
@@ -347,11 +347,29 @@ class HomeViewModel @Inject constructor(
     }
 
     fun openSheet(sheet: HomeSheet) {
+        savedState[KEY_WAITING] = null
         savedState[KEY_SHEET] = HomeSheet.encode(sheet)
     }
 
+    /** What a widget or a reminder asked for while the editor was open: the editor closes first, asking about unsaved changes. */
+    val waitingSheet: StateFlow<String?> = savedState.getStateFlow(KEY_WAITING, null)
+
+    private fun openFromOutside(sheet: HomeSheet) {
+        val asked = HomeSheet.encode(sheet)
+        val open = savedState.get<String>(KEY_SHEET)
+        if (asked == open) return
+        if (HomeSheet.decode(open) is HomeSheet.Editor) savedState[KEY_WAITING] = asked else openSheet(sheet)
+    }
+
+    /** The person goes on editing: what was asked for from outside is forgotten. */
+    fun keepEditing() {
+        savedState[KEY_WAITING] = null
+    }
+
+    /** Closes the sheet, or puts in its place the one that was waiting for it. */
     fun closeSheet() {
-        savedState[KEY_SHEET] = null
+        savedState[KEY_SHEET] = savedState.get<String>(KEY_WAITING)
+        savedState[KEY_WAITING] = null
     }
 
     fun newEvent(date: LocalDate, minuteOfDay: Int? = null, allDay: Boolean = false, offset: ZoneOffset? = null) =
@@ -455,6 +473,7 @@ class HomeViewModel @Inject constructor(
         const val KEY_SEARCH = "search_open"
         const val KEY_JUMP_REQUEST = "jump_request"
         const val KEY_SHEET = "sheet"
+        const val KEY_WAITING = "waiting_sheet"
         const val MAX_CACHED_WINDOWS = 24
         const val TAG = "Home"
         const val COMPLETE_DELAY_MILLIS = 450L
