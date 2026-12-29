@@ -1,12 +1,11 @@
 package com.celander.app.calendar
 
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,22 +24,23 @@ class LaunchRequests @Inject constructor() {
     private val _view = MutableStateFlow<ViewRequest?>(null)
     val view: StateFlow<ViewRequest?> = _view.asStateFlow()
 
-    private val _arrivals = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val _arrivals = Channel<Unit>(Channel.CONFLATED)
 
     /**
      * One signal per request, so navigation returns to the home screen even when the home screen
-     * consumed the request before navigation saw it.
+     * consumed the request before navigation saw it. It waits for navigation: when Android had closed the app with
+     * Settings open, the request arrives before the screens are back, and the new event opened underneath Settings.
      */
-    val arrivals: SharedFlow<Unit> = _arrivals.asSharedFlow()
+    val arrivals: Flow<Unit> = _arrivals.receiveAsFlow()
 
     fun open(sheet: HomeSheet) {
         _sheet.value = sheet
-        _arrivals.tryEmit(Unit)
+        _arrivals.trySend(Unit)
     }
 
     fun show(request: ViewRequest) {
         _view.value = request
-        _arrivals.tryEmit(Unit)
+        _arrivals.trySend(Unit)
     }
 
     fun consume() {

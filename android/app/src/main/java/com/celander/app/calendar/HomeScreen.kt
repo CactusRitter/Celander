@@ -370,6 +370,13 @@ fun HomeScreen(
                 }
             }
 
+            // Opened from a widget or a reminder: the menu or the date picker left open must not stay on top.
+            LaunchedEffect(state.sheet) {
+                if (state.sheet != null) {
+                    jumpOpen = false
+                    if (drawer.isOpen) drawer.close()
+                }
+            }
             if (jumpOpen) {
                 JumpDateSheet(
                     destination = state.destination,
