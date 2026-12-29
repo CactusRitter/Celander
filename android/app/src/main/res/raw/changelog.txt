@@ -1,3 +1,7 @@
+## 3.9.2
+- “New event” from a widget now always opens in front. Sometimes it stayed hidden behind Settings; the same happened when tapping a notification, an event or a day.
+- If you are writing an event or a task and open something else from a widget or a notification, Celander asks before discarding your changes.
+
 ## 3.9.1
 - Safer reading of long lists: Celander can no longer close if an event is deleted at that very moment.
 

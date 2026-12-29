@@ -1,3 +1,7 @@
+## 3.9.2
+- „Neuer Termin“ aus einem Widget öffnet sich jetzt immer im Vordergrund. Manchmal blieb er hinter den Einstellungen verborgen; genauso war es, wenn du auf eine Benachrichtigung, einen Termin oder einen Tag getippt hast.
+- Wenn du gerade einen Termin oder eine Aufgabe schreibst und aus einem Widget oder einer Benachrichtigung etwas anderes öffnest, fragt Celander nach, bevor deine Änderungen verworfen werden.
+
 ## 3.9.1
 - Lange Listen werden sicherer gelesen: Celander kann sich nicht mehr schließen, wenn genau dann ein Termin gelöscht wird.
 

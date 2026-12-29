@@ -1,3 +1,7 @@
+## 3.9.2
+- «Nuevo evento» desde un widget sale siempre delante. A veces quedaba detrás de los Ajustes; pasaba lo mismo al tocar un aviso, un evento o un día.
+- Si estás escribiendo un evento o una tarea y abres otra cosa desde un widget o un aviso, Celander pregunta antes de descartar los cambios.
+
 ## 3.9.1
 - Lectura más segura de las listas largas: Celander ya no puede cerrarse si se borra un evento en ese mismo momento.
 
